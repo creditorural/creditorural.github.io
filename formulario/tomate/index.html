@@ -66,13 +66,17 @@
 
   /* Sim / Não */
   .simnao{display:grid;gap:10px}
-  .simnao .item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid var(--borda);border-radius:10px}
+  .simnao .item{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--borda);border-radius:10px}
+  .simnao .item > span{font-weight:500}
+  .simnao .item .msg-erro{margin-top:0}
+  .simnao .item.com-erro .msg-erro{display:block}
   .simnao .item.com-erro{border-color:var(--erro)}
-  .pilulas{display:flex;gap:6px;flex-shrink:0}
+  .pilulas{display:flex;flex-wrap:wrap;gap:6px}
   .pilulas label{position:relative;cursor:pointer}
   .pilulas input{position:absolute;opacity:0}
-  .pilulas span{display:block;min-width:58px;text-align:center;padding:6px 12px;border:1px solid #c8d1ce;border-radius:999px;font-size:.9rem;font-weight:500}
+  .pilulas span{display:block;text-align:center;padding:6px 14px;border:1px solid #c8d1ce;border-radius:999px;font-size:.9rem;font-weight:500}
   .pilulas input:checked + span{background:var(--azul);border-color:var(--azul);color:#fff}
+  .pilulas input[data-nenhum]:checked + span{background:var(--grafite);border-color:var(--grafite)}
   .pilulas input:focus-visible + span{outline:2px solid var(--azul-claro);outline-offset:2px}
 
   /* Grade de decênios */
@@ -110,8 +114,7 @@
   @media (max-width:560px){
     .bloco{padding:20px 16px}
     .linha2,.sistemas{grid-template-columns:1fr}
-    .simnao .item{padding:8px 10px}
-    .pilulas span{min-width:50px;padding:6px 10px}
+    .pilulas span{padding:6px 11px}
     button.enviar{width:100%}
     .decenios .cab,.decenios .mes{grid-template-columns:48px repeat(3,1fr)}
     .decenios .mes > b{padding-left:8px}
@@ -213,16 +216,16 @@
 
     <fieldset class="campo">
       <legend>Práticas adotadas <span class="obrig">*</span></legend>
+      <p class="dica">Marque todas as opções usadas no município, ou "Não utiliza".</p>
       <div class="simnao">
-        <div class="item" data-campo="irrigacao"><span>Uso de irrigação</span><div class="pilulas" data-nome="irrigacao"></div></div>
-        <div class="item" data-campo="adubMineral"><span>Adubação mineral</span><div class="pilulas" data-nome="adubMineral"></div></div>
-        <div class="item" data-campo="adubOrganica"><span>Adubação orgânica</span><div class="pilulas" data-nome="adubOrganica"></div></div>
+        <div class="item" data-campo="irrigacao"><span>Uso de irrigação</span><div class="pilulas" data-nome="irrigacao"></div><p class="msg-erro"></p></div>
+        <div class="item" data-campo="adubMineral"><span>Adubação mineral</span><div class="pilulas" data-nome="adubMineral"></div><p class="msg-erro"></p></div>
+        <div class="item" data-campo="adubOrganica"><span>Adubação orgânica</span><div class="pilulas" data-nome="adubOrganica"></div><p class="msg-erro"></p></div>
       </div>
-      <p class="msg-erro msg-simnao">Responda sim ou não para cada prática.</p>
     </fieldset>
 
     <div class="campo" data-campo="periodo">
-      <p class="titulo">Período de produção (da semeadura até a colheita) <span class="obrig">*</span></p>
+      <p class="titulo">Período de produção (do plantio até a colheita) <span class="obrig">*</span></p>
       <p class="dica">Marque todos os decênios em que há lavoura no campo. Se o ciclo passa de um ano para o outro, marque normalmente.</p>
       <div class="decenios" data-grade="periodo"></div>
       <div class="acoes-dec"><span class="contador" data-contador="periodo">Nenhum decênio marcado</span><button type="button" class="link" data-limpar="periodo">Limpar</button></div>
@@ -283,6 +286,13 @@
   };
 
   const SISTEMAS = { ceu: 'Céu Aberto', protegido: 'Ambiente Protegido' };
+  // Opções das práticas. "Não utiliza" é exclusiva: desmarca as demais.
+  const NAO_UTILIZA = 'Não utiliza';
+  const PRATICAS = {
+    irrigacao:    ['Gotejamento', 'Aspersão', 'Microaspersão', NAO_UTILIZA],
+    adubMineral:  ['Via solo', 'Via fertirrigação', NAO_UTILIZA],
+    adubOrganica: ['Via solo', 'Via fertirrigação', NAO_UTILIZA],
+  };
   const MESES = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
   const FIM_MES = [31,28,31,30,31,30,31,31,30,31,30,31];
   // 36 decênios: "Jan 1-10", "Jan 11-20", "Jan 21-31", ...
@@ -345,9 +355,13 @@
     $('.nome-sis', no).textContent = SISTEMAS[chave];
     $$('.pilulas', no).forEach(p => {
       const nome = `${chave}-${p.dataset.nome}`;
-      p.innerHTML = ['Sim', 'Não'].map(v =>
-        `<label><input type="radio" name="${nome}" value="${v}"><span>${v}</span></label>`).join('');
-      p.addEventListener('change', () => limparErro(p.closest('.item')));
+      p.innerHTML = PRATICAS[p.dataset.nome].map(v =>
+        `<label><input type="checkbox" name="${nome}" value="${v}"${v === NAO_UTILIZA ? ' data-nenhum' : ''}><span>${v}</span></label>`).join('');
+      p.addEventListener('change', ev => {
+        const nenhum = $('[data-nenhum]', p);
+        if (ev.target === nenhum && nenhum.checked) $$('input:not([data-nenhum])', p).forEach(c => c.checked = false);
+        else if (ev.target !== nenhum && ev.target.checked) nenhum.checked = false;
+      });
     });
     montarGrade($('[data-grade="periodo"]', no), `${SISTEMAS[chave]}, produção`);
     ligarGrade(no, 'periodo');
@@ -378,6 +392,8 @@
   function marcarErro(campo) { campo.classList.add('com-erro'); $$('input,select', campo).forEach(i => i.matches('[type=text],[type=number],select') && i.classList.add('invalido')); }
   function limparErro(campo) { if (!campo) return; campo.classList.remove('com-erro'); $$('.invalido', campo).forEach(i => i.classList.remove('invalido')); }
 
+  const marcadas = (k, n) => $$(`input[name="${k}-${n}"]:checked`, blocos[k]).map(c => c.value);
+
   function validar() {
     $$('.com-erro').forEach(limparErro);
     const erros = [];
@@ -392,12 +408,19 @@
 
     escolhidos.forEach(k => {
       const b = blocos[k];
-      let simnaoOk = true;
-      ['irrigacao', 'adubMineral', 'adubOrganica'].forEach(n => {
+      const erroPratica = (n, msg) => {
         const item = $(`[data-campo="${n}"]`, b);
-        if (!$(`input[name="${k}-${n}"]:checked`, b)) { item.classList.add('com-erro'); simnaoOk = false; erros.push(item); }
+        $('.msg-erro', item).textContent = msg; item.classList.add('com-erro'); erros.push(item);
+      };
+      Object.keys(PRATICAS).forEach(n => {
+        if (!marcadas(k, n).length) erroPratica(n, 'Marque ao menos uma opção.');
       });
-      $('.msg-simnao', b).style.display = simnaoOk ? '' : 'block';
+      // Fertirrigação exige algum sistema de irrigação.
+      const semIrrigacao = marcadas(k, 'irrigacao').includes(NAO_UTILIZA);
+      ['adubMineral', 'adubOrganica'].forEach(n => {
+        if (semIrrigacao && marcadas(k, n).includes('Via fertirrigação'))
+          erroPratica(n, 'Fertirrigação marcada, mas a irrigação está como "Não utiliza".');
+      });
       exigir($$('[data-grade="periodo"] input:checked', b).length, $('[data-campo="periodo"]', b));
       const ciclo = Number($('[data-nome="ciclo"]', b).value);
       exigir(Number.isInteger(ciclo) && ciclo >= 30 && ciclo <= 365, $('[data-campo="ciclo"]', b));
@@ -424,7 +447,6 @@
     const geada = $('#sem-geada').checked ? DECENIOS.map(() => 0) : marcados($('[data-grade="geada"]'));
     return $$('input[name=sistema]:checked').map(cb => {
       const k = cb.value, b = blocos[k];
-      const resp = n => $(`input[name="${k}-${n}"]:checked`, b).value;
       const cult = $$('[data-nome="cultivar"]', b).map(i => i.value.trim()).filter(Boolean);
       const periodo = marcados($('[data-grade="periodo"]', b));
       const linha = {
@@ -433,9 +455,10 @@
         'Região': selReg.value,
         'Município': selMun.value,
         'Tipo de produção': SISTEMAS[k],
-        'Irrigação': resp('irrigacao'),
-        'Adubação mineral': resp('adubMineral'),
-        'Adubação orgânica': resp('adubOrganica'),
+        // Várias opções na mesma célula, separadas por vírgula.
+        'Irrigação': marcadas(k, 'irrigacao').join(', '),
+        'Adubação mineral': marcadas(k, 'adubMineral').join(', '),
+        'Adubação orgânica': marcadas(k, 'adubOrganica').join(', '),
         'Ciclo médio (dias)': Number($('[data-nome="ciclo"]', b).value),
       };
       for (let i = 0; i < 5; i++) linha[`Cultivar ${i + 1}`] = cult[i] || '';
