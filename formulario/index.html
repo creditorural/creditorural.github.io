@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Formulário de Perguntas | Crédito Rural · IDR-Paraná</title>
+<meta name="description" content="Envie sua pergunta ou sugestão para a Assessoria Estadual de Crédito Rural e Fundiário do IDR-Paraná.">
+<meta name="theme-color" content="#1560a8">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --azul:#1560a8; --azul-claro:#0085cc;
+    --verde:#00a14b; --verde-escuro:#008a52;
+    --fundo:#f3f6f5; --texto:#2b3840; --suave:#5f6e77; --borda:#dfe5e3;
+    --erro:#c0392b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"IBM Plex Sans",system-ui,sans-serif;background:var(--fundo);color:var(--texto);min-height:100vh;line-height:1.5}
+  header{background:#fff;padding:32px 16px 36px;position:relative}
+  header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:7px;
+    background:linear-gradient(100deg,var(--azul-claro) 0,var(--azul) 72%,#fff 72% 73%,var(--verde) 73%,var(--verde-escuro) 100%)}
+  .conteiner{max-width:720px;margin:0 auto}
+  .eyebrow{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--verde-escuro);font-weight:600}
+  h1{font-family:Montserrat,sans-serif;font-size:clamp(1.6rem,4vw,2.2rem);color:var(--azul);margin:6px 0 8px}
+  header p{color:var(--suave)}
+  .voltar{display:inline-block;margin-bottom:14px;color:var(--azul);text-decoration:none;font-size:.9rem}
+  .voltar:hover{text-decoration:underline}
+  main{padding:28px 16px 56px}
+  form{background:#fff;border:1px solid var(--borda);border-radius:14px;padding:28px 24px}
+  .campo{margin-bottom:22px;border:0}
+  label,legend{display:block;font-weight:600;margin-bottom:6px}
+  .obrig{color:var(--erro)}
+  .dica{font-size:.85rem;color:var(--suave);font-weight:400;margin:-2px 0 8px}
+  input[type=text],input[type=email],select,textarea{
+    width:100%;font:inherit;color:inherit;padding:10px 12px;border:1px solid #c8d1ce;border-radius:8px;background:#fff}
+  textarea{min-height:130px;resize:vertical}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--azul-claro);outline-offset:1px;border-color:var(--azul-claro)}
+  .opcoes{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+  .opcao{display:flex;align-items:flex-start;gap:8px;font-weight:400;margin:0;cursor:pointer}
+  .opcao input{margin-top:5px;accent-color:var(--azul)}
+  .escala{display:flex;gap:8px;flex-wrap:wrap}
+  .escala label{margin:0}
+  .escala input{position:absolute;opacity:0;pointer-events:none}
+  .escala span{display:grid;place-items:center;width:46px;height:46px;border:1px solid #c8d1ce;border-radius:50%;cursor:pointer;font-weight:600}
+  .escala input:checked + span{background:var(--azul);border-color:var(--azul);color:#fff}
+  .escala input:focus-visible + span{outline:2px solid var(--azul-claro);outline-offset:2px}
+  .escala-legenda{display:flex;justify-content:space-between;max-width:270px;font-size:.8rem;color:var(--suave);margin-top:4px}
+  .armadilha{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+  button{font:inherit;font-weight:600;background:var(--verde);color:#fff;border:0;border-radius:8px;padding:12px 28px;cursor:pointer}
+  button:hover{background:var(--verde-escuro)}
+  button:disabled{opacity:.6;cursor:wait}
+  .aviso{margin-top:18px;padding:12px 14px;border-radius:8px;display:none}
+  .aviso.ok{display:block;background:#e6f6ec;color:#11633a;border:1px solid #b6e2c6}
+  .aviso.erro{display:block;background:#fbeceb;color:#8e2a20;border:1px solid #f0c4bf}
+  .privacidade{font-size:.8rem;color:var(--suave);margin-top:16px}
+  @media (max-width:480px){ form{padding:22px 16px} button{width:100%} }
+</style>
+</head>
+<body>
+<header>
+  <div class="conteiner">
+    <a class="voltar" href="/">← Voltar aos materiais</a>
+    <div class="eyebrow">Crédito Rural e Fundiário · IDR-Paraná</div>
+    <h1>Formulário de Perguntas</h1>
+    <p>Envie sua dúvida ou sugestão para a Assessoria Estadual. As respostas são registradas e acompanhadas pela equipe.</p>
+  </div>
+</header>
+
+<main>
+  <div class="conteiner">
+    <form id="formulario" novalidate>
+      <div class="campo">
+        <label for="nome">Nome completo <span class="obrig">*</span></label>
+        <input type="text" id="nome" name="nome" required autocomplete="name" maxlength="150">
+      </div>
+
+      <div class="campo">
+        <label for="email">E-mail</label>
+        <input type="email" id="email" name="email" autocomplete="email" maxlength="150">
+      </div>
+
+      <div class="campo">
+        <label for="municipio">Município <span class="obrig">*</span></label>
+        <input type="text" id="municipio" name="municipio" required maxlength="100">
+      </div>
+
+      <div class="campo">
+        <label for="vinculo">Vínculo <span class="obrig">*</span></label>
+        <select id="vinculo" name="vinculo" required>
+          <option value="">Selecione…</option>
+          <option>Extensionista do IDR-Paraná</option>
+          <option>Agente financeiro / banco / cooperativa de crédito</option>
+          <option>Produtor(a) rural / agricultor(a) familiar</option>
+          <option>Prefeitura / secretaria municipal</option>
+          <option>Outro</option>
+        </select>
+      </div>
+
+      <fieldset class="campo">
+        <legend>Temas de interesse</legend>
+        <p class="dica">Marque quantos quiser.</p>
+        <div class="opcoes">
+          <label class="opcao"><input type="checkbox" name="temas" value="Pronaf"> Pronaf</label>
+          <label class="opcao"><input type="checkbox" name="temas" value="Pronamp"> Pronamp</label>
+          <label class="opcao"><input type="checkbox" name="temas" value="Crédito Fundiário (PNCF)"> Crédito Fundiário (PNCF)</label>
+          <label class="opcao"><input type="checkbox" name="temas" value="CAF"> CAF</label>
+          <label class="opcao"><input type="checkbox" name="temas" value="Seguro rural / Proagro"> Seguro rural / Proagro</label>
+          <label class="opcao"><input type="checkbox" name="temas" value="Renegociação de dívidas"> Renegociação de dívidas</label>
+        </div>
+      </fieldset>
+
+      <fieldset class="campo">
+        <legend>Como você avalia os materiais disponíveis?</legend>
+        <div class="escala" role="radiogroup">
+          <label><input type="radio" name="avaliacao" value="1"><span>1</span></label>
+          <label><input type="radio" name="avaliacao" value="2"><span>2</span></label>
+          <label><input type="radio" name="avaliacao" value="3"><span>3</span></label>
+          <label><input type="radio" name="avaliacao" value="4"><span>4</span></label>
+          <label><input type="radio" name="avaliacao" value="5"><span>5</span></label>
+        </div>
+        <div class="escala-legenda"><span>Ruim</span><span>Excelente</span></div>
+      </fieldset>
+
+      <div class="campo">
+        <label for="pergunta">Sua pergunta ou sugestão <span class="obrig">*</span></label>
+        <textarea id="pergunta" name="pergunta" required maxlength="5000"></textarea>
+      </div>
+
+      <div class="campo">
+        <label class="opcao"><input type="checkbox" name="autoriza" value="Sim"> Autorizo a equipe a entrar em contato pelo e-mail informado.</label>
+      </div>
+
+      <!-- Campo invisível contra robôs: não remover -->
+      <div class="armadilha" aria-hidden="true">
+        <label for="site_url">Não preencha</label>
+        <input type="text" id="site_url" name="site_url" tabindex="-1" autocomplete="off">
+      </div>
+
+      <button type="submit" id="enviar">Enviar resposta</button>
+      <div id="aviso" class="aviso" role="status" aria-live="polite"></div>
+      <p class="privacidade">Os dados enviados são usados apenas pela Assessoria Estadual de Crédito Rural e Fundiário para responder e organizar as demandas.</p>
+    </form>
+  </div>
+</main>
+
+<script>
+  // Cole aqui a URL do Web App gerada em "Implantar > Nova implantação"
+  // no Google Apps Script (termina em /exec).
+  const URL_APPS_SCRIPT = 'COLE_AQUI_A_URL_DO_WEB_APP';
+
+  const form = document.getElementById('formulario');
+  const botao = document.getElementById('enviar');
+  const aviso = document.getElementById('aviso');
+
+  function mostrar(tipo, texto) {
+    aviso.className = 'aviso ' + tipo;
+    aviso.textContent = texto;
+  }
+
+  form.addEventListener('submit', async (evento) => {
+    evento.preventDefault();
+
+    const invalido = form.querySelector(':invalid');
+    if (invalido) {
+      mostrar('erro', 'Preencha os campos obrigatórios (*) e verifique o e-mail.');
+      invalido.focus();
+      return;
+    }
+    if (URL_APPS_SCRIPT.startsWith('COLE_AQUI')) {
+      mostrar('erro', 'O formulário ainda não foi configurado: falta a URL do Apps Script.');
+      return;
+    }
+
+    botao.disabled = true;
+    botao.textContent = 'Enviando…';
+    aviso.className = 'aviso';
+
+    try {
+      // URLSearchParams envia como formulário simples, sem bloqueio de CORS.
+      const resposta = await fetch(URL_APPS_SCRIPT, {
+        method: 'POST',
+        body: new URLSearchParams(new FormData(form)),
+      });
+      const dados = await resposta.json();
+      if (!dados.ok) throw new Error(dados.erro || 'Falha no envio.');
+
+      form.reset();
+      mostrar('ok', 'Obrigado! Sua resposta foi registrada com sucesso.');
+    } catch (erro) {
+      console.error(erro);
+      mostrar('erro', 'Não foi possível enviar agora. Verifique sua conexão e tente novamente.');
+    } finally {
+      botao.disabled = false;
+      botao.textContent = 'Enviar resposta';
+    }
+  });
+</script>
+</body>
+</html>
