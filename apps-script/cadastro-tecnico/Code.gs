@@ -13,14 +13,14 @@
  * Como usar: veja apps-script/cadastro-tecnico/README.md
  */
 
-// ID da planilha (trecho entre /d/ e /edit na URL). Deixe '' se o script
-// foi criado pela própria planilha (Extensões > Apps Script).
-const ID_PLANILHA = '';
+// Planilha "Cadastro de Técnicos" (pasta "Cadastro de Técnicos - Crédito Rural" no Drive).
+// ID = trecho entre /d/ e /edit na URL.
+const ID_PLANILHA = '1USquMwrPcqzY0kxKs300kT4Idk8Gw2YtiBNXPfKCSqo';
 const NOME_ABA = 'Cadastro de Técnicos';
 
-// Pasta do Drive onde os anexos são salvos (criada na raiz do Drive de quem
-// implanta o script). Para usar uma pasta existente, cole o ID dela em ID_PASTA.
-const ID_PASTA = '';
+// Pasta "Documentos" (dentro de "Cadastro de Técnicos - Crédito Rural"), onde os
+// anexos são salvos. Se ficar '', é criada uma pasta NOME_PASTA na raiz do Drive.
+const ID_PASTA = '1_PbIvscAfPSMkk7nVVG68a3csHSiXc1j';
 const NOME_PASTA = 'Cadastro de Técnicos - Documentos';
 
 const OBRIGATORIAS = ['Regional', 'Município de lotação', 'Nome completo', 'CPF', 'RG',
@@ -77,6 +77,13 @@ function doGet() {
 /** Execute uma vez pelo editor para autorizar o acesso e criar a aba e a pasta. */
 function configurar() {
   const aba = obterAba_();
+  if (aba.getLastColumn()) {
+    aba.getRange(1, 1, 1, aba.getLastColumn())
+      .setFontWeight('bold').setBackground('#1560a8').setFontColor('#ffffff').setWrap(true);
+    aba.setFrozenRows(1);
+    aba.setFrozenColumns(5);
+    aba.getRange('A:A').setNumberFormat('dd/MM/yyyy HH:mm:ss');
+  }
   Logger.log('Aba pronta: "%s" em %s', NOME_ABA, aba.getParent().getUrl());
   Logger.log('Pasta de anexos: %s', obterPasta_().getUrl());
 }
@@ -86,7 +93,12 @@ function configurar() {
 function obterAba_() {
   const planilha = ID_PLANILHA ? SpreadsheetApp.openById(ID_PLANILHA) : SpreadsheetApp.getActiveSpreadsheet();
   if (!planilha) throw new Error('Defina ID_PLANILHA ou crie o script a partir da planilha.');
-  return planilha.getSheetByName(NOME_ABA) || planilha.insertSheet(NOME_ABA);
+  const aba = planilha.getSheetByName(NOME_ABA);
+  if (aba) return aba;
+  // Planilha nova com uma única aba: usa essa aba (com o cabeçalho já pronto) e a renomeia.
+  const abas = planilha.getSheets();
+  if (abas.length === 1) return abas[0].setName(NOME_ABA);
+  return planilha.insertSheet(NOME_ABA);
 }
 
 function obterPasta_() {
