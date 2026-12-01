@@ -3,8 +3,7 @@
  * Recebe os envios dos formulários publicados em creditorural.github.io/formulario/
  * e grava as respostas em uma planilha Google, uma aba por formulário.
  *
- * O formulário envia um JSON: { formulario, armadilha, linhas: [ {coluna: valor, ...}, ... ],
- *   arquivos?: [ {coluna, nome, tipo, base64}, ... ] }
+ * O formulário envia um JSON: { formulario, armadilha, linhas: [ {coluna: valor, ...}, ... ] }
  * Cada objeto de "linhas" vira uma linha da planilha. As colunas são criadas
  * automaticamente a partir dos nomes recebidos, então novas perguntas no
  * formulário viram novas colunas sem mexer neste código.
@@ -16,29 +15,13 @@
 // foi criado pela própria planilha (Extensões > Apps Script).
 const ID_PLANILHA = '';
 
-// Formulários aceitos: código enviado pela página → configuração.
-//   aba:          nome da aba da planilha
-//   obrigatorias: colunas que precisam vir preenchidas em toda linha
-//   pasta:        (opcional) pasta do Google Drive onde os anexos são salvos.
-//                 É criada automaticamente na raiz do Drive de quem implanta o script.
-//                 Os arquivos ficam privados (só o dono e quem ele compartilhar).
+// Formulários aceitos: código enviado pela página → nome da aba.
 const FORMULARIOS = {
-  tomate: {
-    aba: 'Tomate - Tecnologia',
-    obrigatorias: ['Técnico', 'Região', 'Município', 'Tipo de produção'],
-  },
-  tecnico: {
-    aba: 'Cadastro de Técnicos',
-    obrigatorias: ['Regional', 'Município de lotação', 'Nome completo', 'CPF', 'RG',
-      'Data de emissão RG', 'Nome da mãe', 'Naturalidade', 'Estado civil',
-      'Tipo de vínculo', 'Formação', 'E-mail institucional', 'Sistemas'],
-    pasta: 'Cadastro de Técnicos - Documentos',
-  },
+  tomate: 'Tomate - Tecnologia',
 };
 
-// Anexos: limite por arquivo e formatos aceitos.
-const MAX_BYTES_ARQUIVO = 5 * 1024 * 1024;
-const TIPOS_ARQUIVO = { 'application/pdf': 'pdf', 'image/jpeg': 'jpg', 'image/png': 'png' };
+// Colunas que precisam vir preenchidas em toda linha.
+const OBRIGATORIAS = ['Técnico', 'Região', 'Município', 'Tipo de produção'];
 
 function doPost(e) {
   const trava = LockService.getScriptLock();
@@ -50,27 +33,17 @@ function doPost(e) {
     // Campo "armadilha" contra robôs: pessoas não o preenchem.
     if (dados.armadilha) return resposta_({ ok: true });
 
-    const config = FORMULARIOS[dados.formulario];
-    if (!config) return resposta_({ ok: false, erro: 'Formulário desconhecido.' });
+    const nomeAba = FORMULARIOS[dados.formulario];
+    if (!nomeAba) return resposta_({ ok: false, erro: 'Formulário desconhecido.' });
 
     const linhas = Array.isArray(dados.linhas) ? dados.linhas.slice(0, 10) : [];
     if (!linhas.length) return resposta_({ ok: false, erro: 'Nenhuma resposta recebida.' });
     for (const l of linhas) {
-      const falta = config.obrigatorias.filter(c => !String(l[c] || '').trim());
+      const falta = OBRIGATORIAS.filter(c => !String(l[c] || '').trim());
       if (falta.length) return resposta_({ ok: false, erro: 'Campos obrigatórios: ' + falta.join(', ') });
     }
 
-    // Anexos (só para formulários com "pasta"): salvos no Drive, link na planilha.
-    const arquivos = Array.isArray(dados.arquivos) ? dados.arquivos.slice(0, 6) : [];
-    if (arquivos.length) {
-      if (!config.pasta) return resposta_({ ok: false, erro: 'Este formulário não aceita anexos.' });
-      const erroArq = validarArquivos_(arquivos);
-      if (erroArq) return resposta_({ ok: false, erro: erroArq });
-      const links = salvarArquivos_(config.pasta, linhas[0], arquivos);
-      linhas.forEach(l => Object.assign(l, links));
-    }
-
-    const aba = obterAba_(config.aba);
+    const aba = obterAba_(nomeAba);
     const cabecalho = garantirColunas_(aba, linhas);
     const agora = new Date();
     const valores = linhas.map(l => cabecalho.map(col => col === 'Data/hora' ? agora : limpar_(l[col])));
@@ -92,10 +65,9 @@ function doGet() {
 
 /** Execute uma vez pelo editor para autorizar o acesso e criar as abas. */
 function configurar() {
-  Object.values(FORMULARIOS).forEach(cfg => {
-    const aba = obterAba_(cfg.aba);
-    Logger.log('Aba pronta: "%s" em %s', cfg.aba, aba.getParent().getUrl());
-    if (cfg.pasta) Logger.log('Pasta de anexos: %s', obterPasta_(cfg.pasta).getUrl());
+  Object.values(FORMULARIOS).forEach(nome => {
+    const aba = obterAba_(nome);
+    Logger.log('Aba pronta: "%s" em %s', nome, aba.getParent().getUrl());
   });
 }
 
@@ -127,46 +99,12 @@ function garantirColunas_(aba, linhas) {
   return cabecalho;
 }
 
-function obterPasta_(nome) {
-  const existentes = DriveApp.getFoldersByName(nome);
-  return existentes.hasNext() ? existentes.next() : DriveApp.createFolder(nome);
-}
-
-function validarArquivos_(arquivos) {
-  for (const a of arquivos) {
-    if (!a || !a.coluna || !a.base64) return 'Anexo incompleto.';
-    if (!TIPOS_ARQUIVO[a.tipo]) return 'Formato de anexo não aceito: ' + a.nome;
-    // Tamanho aproximado a partir do base64 (4 caracteres → 3 bytes).
-    if (String(a.base64).length * 3 / 4 > MAX_BYTES_ARQUIVO) return 'Anexo maior que o limite: ' + a.nome;
-  }
-  return '';
-}
-
-/**
- * Cria uma subpasta por envio (ex.: "12345678901 - Maria da Silva - 2026-12-01 14h30")
- * e devolve { coluna: link } para gravar na planilha.
- */
-function salvarArquivos_(nomePasta, linha, arquivos) {
-  const carimbo = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd HH'h'mm");
-  const ident = [linha['CPF'], linha['Nome completo'], carimbo].filter(Boolean).join(' - ');
-  const sub = obterPasta_(nomePasta).createFolder(ident.replace(/[\\/:*?"<>|]/g, '').slice(0, 150));
-  const links = { 'Pasta dos documentos': sub.getUrl() };
-  arquivos.forEach(a => {
-    const nome = (a.coluna.replace(/^Arquivo - /, '') + '.' + TIPOS_ARQUIVO[a.tipo]).replace(/[\\/:*?"<>|]/g, '-');
-    const blob = Utilities.newBlob(Utilities.base64Decode(a.base64), a.tipo, nome);
-    links[a.coluna] = sub.createFile(blob).getUrl();
-  });
-  return links;
-}
-
 // Corta textos longos e impede que conteúdo seja interpretado como fórmula.
 function limpar_(v) {
   if (v === undefined || v === null) return '';
   if (typeof v === 'number' || typeof v === 'boolean') return v;
   let t = String(v).trim().slice(0, 2000);
   if (/^[=+\-@]/.test(t)) t = "'" + t;
-  // Números de documento (CPF, RG, matrícula) ficam como texto, sem perder zeros à esquerda.
-  else if (/^0\d+$|^\d{8,}$/.test(t)) t = "'" + t;
   return t;
 }
 

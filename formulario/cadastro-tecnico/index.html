@@ -321,8 +321,9 @@
 </main>
 
 <script>
-  // Mesma URL do Web App do Apps Script usada pelos demais formulários (termina em /exec).
-  const URL_APPS_SCRIPT = 'https://script.google.com/macros/s/AKfycbxd_2eP8nN94rpnehjE8VqRVFUxTz11B7Xlc8lV1j5z9gqsa9sjpBGRx_cwRU2cXMur/exec';
+  // URL do Web App do Apps Script do Cadastro de Técnicos (termina em /exec).
+  // Projeto próprio, separado do formulário do Tomate: veja apps-script/cadastro-tecnico/README.md
+  const URL_APPS_SCRIPT = 'COLE_AQUI_A_URL_DO_WEB_APP';
   const FORMULARIO = 'tecnico';
 
   const MAX_MB = 5;
@@ -575,7 +576,7 @@
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({
           formulario: FORMULARIO, armadilha: $('#site_url').value,
-          linhas: [montarLinha()], arquivos: await montarArquivos(),
+          linha: montarLinha(), arquivos: await montarArquivos(),
         }),
       });
       const dados = await r.json();
