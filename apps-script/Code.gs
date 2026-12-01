@@ -1,52 +1,55 @@
 /**
- * Formulário de Perguntas · Crédito Rural e Fundiário (IDR-Paraná)
- * Recebe as respostas enviadas pelo formulário (formulario/index.html)
- * e registra cada uma como uma nova linha na planilha Google.
+ * Formulários de campo · IDR-Paraná
+ * Recebe os envios dos formulários publicados em creditorural.github.io/formulario/
+ * e grava as respostas em uma planilha Google, uma aba por formulário.
+ *
+ * O formulário envia um JSON: { formulario, armadilha, linhas: [ {coluna: valor, ...}, ... ] }
+ * Cada objeto de "linhas" vira uma linha da planilha. As colunas são criadas
+ * automaticamente a partir dos nomes recebidos, então novas perguntas no
+ * formulário viram novas colunas sem mexer neste código.
  *
  * Como usar: veja apps-script/README.md
  */
 
-// ID da planilha (o trecho entre /d/ e /edit na URL da planilha).
-// Deixe vazio ('') se o script foi criado pela própria planilha
-// (Extensões > Apps Script); nesse caso, a planilha vinculada é usada.
+// ID da planilha (trecho entre /d/ e /edit na URL). Deixe '' se o script
+// foi criado pela própria planilha (Extensões > Apps Script).
 const ID_PLANILHA = '';
 
-// Nome da aba onde as respostas serão gravadas (criada se não existir).
-const NOME_ABA = 'Respostas';
+// Formulários aceitos: código enviado pela página → nome da aba.
+const FORMULARIOS = {
+  tomate: 'Tomate - Tecnologia',
+};
 
-// Colunas da planilha, na ordem. O valor à esquerda é o atributo "name"
-// do campo no formulário HTML; o da direita é o título da coluna.
-const CAMPOS = [
-  ['nome',        'Nome'],
-  ['email',       'E-mail'],
-  ['municipio',   'Município'],
-  ['vinculo',     'Vínculo'],
-  ['temas',       'Temas de interesse'],
-  ['avaliacao',   'Avaliação dos materiais (1 a 5)'],
-  ['pergunta',    'Pergunta / dúvida'],
-  ['autoriza',    'Autoriza contato'],
-];
+// Colunas que precisam vir preenchidas em toda linha.
+const OBRIGATORIAS = ['Técnico', 'Região', 'Município', 'Tipo de produção'];
 
-/** Recebe o envio do formulário. */
 function doPost(e) {
   const trava = LockService.getScriptLock();
   try {
-    trava.waitLock(20000); // evita linhas sobrepostas em envios simultâneos
+    trava.waitLock(20000); // evita perda de linhas em envios simultâneos
 
-    const p = (e && e.parameters) || {};
+    const dados = JSON.parse((e && e.postData && e.postData.contents) || '{}');
 
     // Campo "armadilha" contra robôs: pessoas não o preenchem.
-    if (valor_(p, 'site_url')) return resposta_({ ok: true });
+    if (dados.armadilha) return resposta_({ ok: true });
 
-    if (!valor_(p, 'nome') || !valor_(p, 'pergunta')) {
-      return resposta_({ ok: false, erro: 'Preencha os campos obrigatórios.' });
+    const nomeAba = FORMULARIOS[dados.formulario];
+    if (!nomeAba) return resposta_({ ok: false, erro: 'Formulário desconhecido.' });
+
+    const linhas = Array.isArray(dados.linhas) ? dados.linhas.slice(0, 10) : [];
+    if (!linhas.length) return resposta_({ ok: false, erro: 'Nenhuma resposta recebida.' });
+    for (const l of linhas) {
+      const falta = OBRIGATORIAS.filter(c => !String(l[c] || '').trim());
+      if (falta.length) return resposta_({ ok: false, erro: 'Campos obrigatórios: ' + falta.join(', ') });
     }
 
-    const aba = obterAba_();
-    const linha = [new Date()].concat(CAMPOS.map(([chave]) => limpar_(valor_(p, chave))));
-    aba.appendRow(linha);
+    const aba = obterAba_(nomeAba);
+    const cabecalho = garantirColunas_(aba, linhas);
+    const agora = new Date();
+    const valores = linhas.map(l => cabecalho.map(col => col === 'Data/hora' ? agora : limpar_(l[col])));
 
-    return resposta_({ ok: true, linha: aba.getLastRow() });
+    aba.getRange(aba.getLastRow() + 1, 1, valores.length, cabecalho.length).setValues(valores);
+    return resposta_({ ok: true, linhas: valores.length });
   } catch (erro) {
     console.error(erro);
     return resposta_({ ok: false, erro: 'Não foi possível registrar a resposta.' });
@@ -55,51 +58,52 @@ function doPost(e) {
   }
 }
 
-/** Permite testar se o Web App está no ar abrindo a URL no navegador. */
+/** Abra a URL do Web App no navegador para conferir se está no ar. */
 function doGet() {
-  return resposta_({ ok: true, mensagem: 'Web App do formulário ativo.' });
+  return resposta_({ ok: true, mensagem: 'Web App dos formulários ativo.' });
 }
 
-/** Execute uma vez pelo editor para criar a aba e os cabeçalhos. */
+/** Execute uma vez pelo editor para autorizar o acesso e criar as abas. */
 function configurar() {
-  const aba = obterAba_();
-  Logger.log('Aba pronta: "%s" na planilha %s', aba.getName(), aba.getParent().getUrl());
+  Object.values(FORMULARIOS).forEach(nome => {
+    const aba = obterAba_(nome);
+    Logger.log('Aba pronta: "%s" em %s', nome, aba.getParent().getUrl());
+  });
 }
 
 // ---------------------------------------------------------------- auxiliares
 
-function obterAba_() {
-  const planilha = ID_PLANILHA
-    ? SpreadsheetApp.openById(ID_PLANILHA)
-    : SpreadsheetApp.getActiveSpreadsheet();
-  if (!planilha) {
-    throw new Error('Defina ID_PLANILHA ou crie o script a partir da planilha.');
-  }
-
-  let aba = planilha.getSheetByName(NOME_ABA);
-  if (!aba) aba = planilha.insertSheet(NOME_ABA);
-
-  if (aba.getLastRow() === 0) {
-    const cabecalho = ['Data/hora'].concat(CAMPOS.map(([, titulo]) => titulo));
-    aba.appendRow(cabecalho);
-    aba.getRange(1, 1, 1, cabecalho.length)
-      .setFontWeight('bold').setBackground('#1560a8').setFontColor('#ffffff');
-    aba.setFrozenRows(1);
-    aba.getRange('A:A').setNumberFormat('dd/MM/yyyy HH:mm:ss');
-  }
-  return aba;
+function obterAba_(nome) {
+  const planilha = ID_PLANILHA ? SpreadsheetApp.openById(ID_PLANILHA) : SpreadsheetApp.getActiveSpreadsheet();
+  if (!planilha) throw new Error('Defina ID_PLANILHA ou crie o script a partir da planilha.');
+  return planilha.getSheetByName(nome) || planilha.insertSheet(nome);
 }
 
-// Junta valores de campos com múltipla escolha (ex.: caixas de seleção).
-function valor_(p, chave) {
-  const v = p[chave];
-  if (!v) return '';
-  return Array.isArray(v) ? v.join(', ') : String(v);
+/** Lê o cabeçalho da aba e acrescenta no fim as colunas que ainda não existem. */
+function garantirColunas_(aba, linhas) {
+  const ultimaCol = aba.getLastColumn();
+  const atual = ultimaCol ? aba.getRange(1, 1, 1, ultimaCol).getValues()[0].map(String) : [];
+  const cabecalho = atual.length ? atual.slice() : ['Data/hora'];
+
+  linhas.forEach(l => Object.keys(l).forEach(col => {
+    if (cabecalho.indexOf(col) === -1) cabecalho.push(col);
+  }));
+
+  if (cabecalho.length !== atual.length) {
+    aba.getRange(1, 1, 1, cabecalho.length).setValues([cabecalho])
+      .setFontWeight('bold').setBackground('#1560a8').setFontColor('#ffffff').setWrap(true);
+    aba.setFrozenRows(1);
+    aba.setFrozenColumns(Math.min(5, cabecalho.length));
+    aba.getRange('A:A').setNumberFormat('dd/MM/yyyy HH:mm:ss');
+  }
+  return cabecalho;
 }
 
 // Corta textos longos e impede que conteúdo seja interpretado como fórmula.
-function limpar_(texto) {
-  let t = String(texto).trim().slice(0, 5000);
+function limpar_(v) {
+  if (v === undefined || v === null) return '';
+  if (typeof v === 'number' || typeof v === 'boolean') return v;
+  let t = String(v).trim().slice(0, 2000);
   if (/^[=+\-@]/.test(t)) t = "'" + t;
   return t;
 }

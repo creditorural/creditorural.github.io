@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Levantamento de Tecnologia: Tomate | IDR-Paraná</title>
+<meta name="description" content="Levantamento dos sistemas de produção de tomate no Paraná, para apoio à nota técnica do Tomate.">
+<meta name="theme-color" content="#1560a8">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --azul:#1560a8; --azul-claro:#0085cc;
+    --verde:#00a14b; --verde-escuro:#008a52; --verde-claro:#8dc63f;
+    --grafite:#455560; --cinza:#d1d3d4;
+    --fundo:#f3f6f5; --texto:#2b3840; --suave:#5f6e77; --borda:#dfe5e3;
+    --azul-fundo:#eaf2fa; --verde-fundo:#e8f6ee;
+    --erro:#c0392b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"IBM Plex Sans",system-ui,sans-serif;background:var(--fundo);color:var(--texto);min-height:100vh;line-height:1.5}
+  header{background:#fff;padding:28px 16px 34px;position:relative}
+  header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:7px;
+    background:linear-gradient(100deg,var(--azul-claro) 0,var(--azul) 72%,#fff 72% 73%,var(--verde) 73%,var(--verde-escuro) 100%)}
+  .conteiner{max-width:760px;margin:0 auto}
+  .eyebrow{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--verde-escuro);font-weight:600}
+  h1{font-family:Montserrat,sans-serif;font-size:clamp(1.5rem,4.2vw,2.1rem);color:var(--azul);margin:6px 0 8px;line-height:1.2}
+  header p{color:var(--suave);max-width:62ch}
+  main{padding:24px 16px 56px}
+
+  .bloco{background:#fff;border:1px solid var(--borda);border-radius:14px;padding:24px 22px;margin-bottom:18px}
+  .bloco > h2{font-family:Montserrat,sans-serif;font-size:1.1rem;color:var(--azul);margin-bottom:4px;display:flex;align-items:center;gap:10px}
+  .bloco > h2 .num{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--azul);color:#fff;font-size:.85rem;flex-shrink:0}
+  .bloco > .sub{color:var(--suave);font-size:.9rem;margin-bottom:18px}
+
+  .campo{margin-top:18px;border:0;min-width:0}
+  .campo:first-of-type{margin-top:0}
+  label.titulo,p.titulo,legend{display:block;font-weight:600;margin-bottom:6px}
+  .obrig{color:var(--erro)}
+  .dica{font-size:.85rem;color:var(--suave);margin:-2px 0 8px}
+  .linha2{display:grid;grid-template-columns:1fr 1fr;gap:18px 14px;margin-top:18px}
+  .linha2 .campo{margin-top:0}
+  input[type=text],input[type=number],select{
+    width:100%;font:inherit;color:inherit;padding:10px 12px;border:1px solid #c8d1ce;border-radius:8px;background:#fff}
+  input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--azul-claro);outline-offset:1px}
+  select:disabled{background:#f1f3f2;color:var(--suave)}
+  .invalido{border-color:var(--erro)!important;box-shadow:0 0 0 1px var(--erro)}
+  .msg-erro{color:var(--erro);font-size:.85rem;margin-top:6px;display:none}
+  .campo.com-erro .msg-erro{display:block}
+
+  /* Escolha dos sistemas */
+  .sistemas{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .cartao-sis{position:relative;display:block;cursor:pointer}
+  .cartao-sis input{position:absolute;opacity:0}
+  .cartao-sis span{display:flex;align-items:center;gap:12px;border:2px solid var(--borda);border-radius:12px;padding:16px;font-weight:600;transition:.15s}
+  .cartao-sis span::before{content:"";width:20px;height:20px;border:2px solid #9aa8a3;border-radius:5px;flex-shrink:0}
+  .cartao-sis input:checked + span{border-color:var(--verde);background:var(--verde-fundo);color:var(--verde-escuro)}
+  .cartao-sis input:checked + span::before{background:var(--verde) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3 3 7-7' fill='none' stroke='%23fff' stroke-width='2.4'/%3E%3C/svg%3E") center/14px no-repeat;border-color:var(--verde)}
+  .cartao-sis input:focus-visible + span{outline:2px solid var(--azul-claro);outline-offset:2px}
+
+  /* Seção de cada sistema */
+  .bloco.sistema{border-top:6px solid var(--verde)}
+  .bloco.sistema.protegido{border-top-color:var(--azul-claro)}
+
+  /* Sim / Não */
+  .simnao{display:grid;gap:10px}
+  .simnao .item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid var(--borda);border-radius:10px}
+  .simnao .item.com-erro{border-color:var(--erro)}
+  .pilulas{display:flex;gap:6px;flex-shrink:0}
+  .pilulas label{position:relative;cursor:pointer}
+  .pilulas input{position:absolute;opacity:0}
+  .pilulas span{display:block;min-width:58px;text-align:center;padding:6px 12px;border:1px solid #c8d1ce;border-radius:999px;font-size:.9rem;font-weight:500}
+  .pilulas input:checked + span{background:var(--azul);border-color:var(--azul);color:#fff}
+  .pilulas input:focus-visible + span{outline:2px solid var(--azul-claro);outline-offset:2px}
+
+  /* Grade de decênios */
+  .decenios{border:1px solid var(--borda);border-radius:10px;overflow:hidden}
+  .decenios .cab,.decenios .mes{display:grid;grid-template-columns:64px repeat(3,1fr);align-items:center}
+  .decenios .cab{background:var(--fundo);font-size:.75rem;color:var(--suave);font-weight:600;text-align:center;padding:6px 0}
+  .decenios .mes{border-top:1px solid var(--borda)}
+  .decenios .mes > b{font-size:.85rem;padding-left:12px;font-weight:600}
+  .decenios label{position:relative;display:block;padding:4px;cursor:pointer}
+  .decenios input{position:absolute;opacity:0}
+  .decenios label span{display:block;text-align:center;font-size:.78rem;padding:7px 0;border-radius:6px;border:1px solid transparent;color:var(--suave);background:#f7f9f8}
+  .decenios label:hover span{border-color:var(--cinza)}
+  .decenios label input:checked + span{background:var(--verde);color:#fff;font-weight:600}
+  .decenios.geada input:checked + span{background:var(--azul-claro)}
+  .decenios input:focus-visible + span{outline:2px solid var(--azul-claro);outline-offset:1px}
+  .acoes-dec{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:.82rem;color:var(--suave)}
+  .link{background:none;border:0;color:var(--azul);font:inherit;cursor:pointer;text-decoration:underline;padding:0}
+  .com-erro .decenios{border-color:var(--erro)}
+
+  .cultivares{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+  .curto{max-width:180px}
+  .opcao{display:flex;align-items:flex-start;gap:8px;cursor:pointer;margin-top:10px}
+  .opcao input{margin-top:5px;accent-color:var(--azul)}
+
+  .armadilha{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+  .rodape-form{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+  button.enviar{font:inherit;font-weight:600;background:var(--verde);color:#fff;border:0;border-radius:8px;padding:13px 30px;cursor:pointer}
+  button.enviar:hover{background:var(--verde-escuro)}
+  button.enviar:disabled{opacity:.6;cursor:wait}
+  .aviso{padding:12px 14px;border-radius:8px;display:none;width:100%}
+  .aviso.ok{display:block;background:var(--verde-fundo);color:#11633a;border:1px solid #b6e2c6}
+  .aviso.erro{display:block;background:#fbeceb;color:#8e2a20;border:1px solid #f0c4bf}
+  [hidden]{display:none!important}
+
+  @media (max-width:560px){
+    .bloco{padding:20px 16px}
+    .linha2,.sistemas{grid-template-columns:1fr}
+    .simnao .item{padding:8px 10px}
+    .pilulas span{min-width:50px;padding:6px 10px}
+    button.enviar{width:100%}
+    .decenios .cab,.decenios .mes{grid-template-columns:48px repeat(3,1fr)}
+    .decenios .mes > b{padding-left:8px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="conteiner">
+    <div class="eyebrow">IDR-Paraná · Levantamento de campo</div>
+    <h1>Levantamento de Tecnologia: Tomate</h1>
+    <p>Este levantamento busca entender os sistemas de produção de tomate no estado, para apoiar o grupo de trabalho que está elaborando a nota técnica do Tomate. Preencha um formulário por município.</p>
+  </div>
+</header>
+
+<main>
+  <form id="formulario" class="conteiner" novalidate>
+
+    <!-- 1. Identificação -->
+    <section class="bloco">
+      <h2><span class="num">1</span> Identificação</h2>
+      <p class="sub">Quem está preenchendo e qual município as informações representam.</p>
+
+      <div class="campo" data-campo="tecnico">
+        <label class="titulo" for="tecnico">Nome do técnico <span class="obrig">*</span></label>
+        <input type="text" id="tecnico" autocomplete="name" maxlength="150">
+        <p class="msg-erro">Informe o nome de quem está preenchendo.</p>
+      </div>
+
+      <div class="linha2">
+        <div class="campo" data-campo="regional">
+          <label class="titulo" for="regional">Região <span class="obrig">*</span></label>
+          <select id="regional"><option value="">Selecione a região…</option></select>
+          <p class="msg-erro">Selecione a região.</p>
+        </div>
+        <div class="campo" data-campo="municipio">
+          <label class="titulo" for="municipio">Município <span class="obrig">*</span></label>
+          <select id="municipio" disabled><option value="">Selecione a região primeiro</option></select>
+          <p class="msg-erro">Selecione o município.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Tipo de produção -->
+    <section class="bloco">
+      <h2><span class="num">2</span> Tipo de produção</h2>
+      <p class="sub">Marque um ou os dois sistemas presentes no município. Para cada um, abrirá um bloco de perguntas.</p>
+      <div class="campo" data-campo="sistemas">
+        <div class="sistemas">
+          <label class="cartao-sis"><input type="checkbox" name="sistema" value="ceu"><span>Céu Aberto</span></label>
+          <label class="cartao-sis"><input type="checkbox" name="sistema" value="protegido"><span>Ambiente Protegido</span></label>
+        </div>
+        <p class="msg-erro">Selecione pelo menos um tipo de produção.</p>
+      </div>
+    </section>
+
+    <!-- 3/4. Blocos de cada sistema (preenchidos pelo script) -->
+    <div id="blocos-sistemas"></div>
+
+    <!-- Geada -->
+    <section class="bloco">
+      <h2><span class="num" id="num-geada">3</span> Ocorrência de geada</h2>
+      <p class="sub">Marque os decênios em que costuma ocorrer geada no município.</p>
+      <div class="campo" data-campo="geada">
+        <div class="decenios geada" data-grade="geada"></div>
+        <div class="acoes-dec"><span class="contador" data-contador="geada">Nenhum decênio marcado</span><button type="button" class="link" data-limpar="geada">Limpar</button></div>
+        <label class="opcao"><input type="checkbox" id="sem-geada"> Não ocorre geada no município</label>
+        <p class="msg-erro">Marque os decênios com geada ou indique que não ocorre.</p>
+      </div>
+    </section>
+
+    <!-- Observações -->
+    <section class="bloco">
+      <h2><span class="num" id="num-obs">4</span> Observações</h2>
+      <p class="sub">Opcional. Algo importante sobre os sistemas de produção no município.</p>
+      <div class="campo">
+        <label class="titulo" for="observacoes">Observações</label>
+        <input type="text" id="observacoes" maxlength="1000">
+      </div>
+    </section>
+
+    <div class="armadilha" aria-hidden="true">
+      <label for="site_url">Não preencha</label>
+      <input type="text" id="site_url" tabindex="-1" autocomplete="off">
+    </div>
+
+    <div class="rodape-form">
+      <button type="submit" class="enviar" id="enviar">Enviar levantamento</button>
+      <div id="aviso" class="aviso" role="status" aria-live="polite"></div>
+    </div>
+  </form>
+</main>
+
+<!-- Modelo do bloco de cada sistema de produção -->
+<template id="modelo-sistema">
+  <section class="bloco sistema">
+    <h2><span class="num"></span> <span class="nome-sis"></span></h2>
+    <p class="sub">Informações do sistema de produção neste município.</p>
+
+    <fieldset class="campo">
+      <legend>Práticas adotadas <span class="obrig">*</span></legend>
+      <div class="simnao">
+        <div class="item" data-campo="irrigacao"><span>Uso de irrigação</span><div class="pilulas" data-nome="irrigacao"></div></div>
+        <div class="item" data-campo="adubMineral"><span>Adubação mineral</span><div class="pilulas" data-nome="adubMineral"></div></div>
+        <div class="item" data-campo="adubOrganica"><span>Adubação orgânica</span><div class="pilulas" data-nome="adubOrganica"></div></div>
+      </div>
+      <p class="msg-erro msg-simnao">Responda sim ou não para cada prática.</p>
+    </fieldset>
+
+    <div class="campo" data-campo="periodo">
+      <p class="titulo">Período de produção (da semeadura até a colheita) <span class="obrig">*</span></p>
+      <p class="dica">Marque todos os decênios em que há lavoura no campo. Se o ciclo passa de um ano para o outro, marque normalmente.</p>
+      <div class="decenios" data-grade="periodo"></div>
+      <div class="acoes-dec"><span class="contador" data-contador="periodo">Nenhum decênio marcado</span><button type="button" class="link" data-limpar="periodo">Limpar</button></div>
+      <p class="msg-erro">Marque pelo menos um decênio.</p>
+    </div>
+
+    <div class="campo" data-campo="ciclo">
+      <label class="titulo">Duração média do ciclo (dias) <span class="obrig">*</span></label>
+      <input type="number" class="curto" data-nome="ciclo" min="30" max="365" step="1" inputmode="numeric" placeholder="ex.: 120">
+      <p class="msg-erro">Informe a duração em dias (entre 30 e 365).</p>
+    </div>
+
+    <div class="campo" data-campo="cultivares">
+      <p class="titulo">Cultivares utilizadas <span class="obrig">*</span></p>
+      <p class="dica">Informe até 5 cultivares, da mais para a menos utilizada.</p>
+      <div class="cultivares">
+        <input type="text" data-nome="cultivar" maxlength="60" placeholder="Cultivar 1">
+        <input type="text" data-nome="cultivar" maxlength="60" placeholder="Cultivar 2">
+        <input type="text" data-nome="cultivar" maxlength="60" placeholder="Cultivar 3">
+        <input type="text" data-nome="cultivar" maxlength="60" placeholder="Cultivar 4">
+        <input type="text" data-nome="cultivar" maxlength="60" placeholder="Cultivar 5">
+      </div>
+      <p class="msg-erro">Informe pelo menos uma cultivar.</p>
+    </div>
+  </section>
+</template>
+
+<script>
+  // Cole aqui a URL do Web App do Google Apps Script (termina em /exec).
+  const URL_APPS_SCRIPT = 'COLE_AQUI_A_URL_DO_WEB_APP';
+  const FORMULARIO = 'tomate';
+
+  // Regionais do IDR-Paraná e seus municípios (399 municípios)
+  const REGIONAIS = {
+    "Apucarana": ["Apucarana", "Arapongas", "Bom Sucesso", "Califórnia", "Cambira", "Jandaia do Sul", "Kaloré", "Marilândia do Sul", "Marumbi", "Mauá da Serra", "Novo Itacolomi", "Rio Bom", "Sabáudia"],
+    "Campo Mourão": ["Altamira do Paraná", "Araruna", "Barbosa Ferraz", "Boa Esperança", "Campina da Lagoa", "Campo Mourão", "Corumbataí do Sul", "Engenheiro Beltrão", "Farol", "Fênix", "Goioerê", "Iretama", "Janiópolis", "Juranda", "Luiziana", "Mamborê", "Moreira Sales", "Nova Cantu", "Peabiru", "Quarto Centenário", "Quinta do Sol", "Rancho Alegre D'Oeste", "Roncador", "Terra Boa", "Ubiratã"],
+    "Cascavel": ["Anahy", "Boa Vista da Aparecida", "Braganey", "Cafelândia", "Campo Bonito", "Capitão Leônidas Marques", "Cascavel", "Catanduvas", "Corbélia", "Céu Azul", "Diamante D'Oeste", "Foz do Iguaçu", "Ibema", "Iguatu", "Itaipulândia", "Lindoeste", "Matelândia", "Medianeira", "Missal", "Nova Aurora", "Ramilândia", "Santa Lúcia", "Santa Tereza do Oeste", "Santa Terezinha de Itaipu", "Serranópolis do Iguaçu", "São Miguel do Iguaçu", "Três Barras do Paraná", "Vera Cruz do Oeste"],
+    "Cianorte": ["Cianorte", "Cidade Gaúcha", "Guaporema", "Indianópolis", "Japurá", "Jussara", "Rondon", "São Manoel do Paraná", "São Tomé", "Tapejara", "Tuneiras do Oeste"],
+    "Cornélio Procópio": ["Abatiá", "Andirá", "Assaí", "Bandeirantes", "Congonhinhas", "Cornélio Procópio", "Itambaracá", "Jataizinho", "Leópolis", "Nova América da Colina", "Nova Fátima", "Nova Santa Bárbara", "Rancho Alegre", "Ribeirão do Pinhal", "Santa Amélia", "Santa Cecília do Pavão", "Santa Mariana", "Santo Antônio do Paraíso", "Sapopema", "Sertaneja", "São Jerônimo da Serra", "São Sebastião da Amoreira", "Uraí"],
+    "Curitiba": ["Adrianópolis", "Agudos do Sul", "Almirante Tamandaré", "Araucária", "Balsa Nova", "Bocaiúva do Sul", "Campina Grande do Sul", "Campo Largo", "Campo Magro", "Campo do Tenente", "Cerro Azul", "Colombo", "Contenda", "Curitiba", "Doutor Ulysses", "Fazenda Rio Grande", "Itaperuçu", "Lapa", "Mandirituba", "Pinhais", "Piraquara", "Piên", "Quatro Barras", "Quitandinha", "Rio Branco do Sul", "Rio Negro", "São José dos Pinhais", "Tijucas do Sul", "Tunas do Paraná"],
+    "Dois Vizinhos": ["Boa Esperança do Iguaçu", "Cruzeiro do Iguaçu", "Dois Vizinhos", "Nova Esperança do Sudoeste", "Nova Prata do Iguaçu", "Salto do Lontra", "São Jorge d'Oeste"],
+    "Francisco Beltrão": ["Ampére", "Barracão", "Bela Vista da Caroba", "Bom Jesus do Sul", "Capanema", "Enéas Marques", "Flor da Serra do Sul", "Francisco Beltrão", "Manfrinópolis", "Marmeleiro", "Pinhal de São Bento", "Planalto", "Pranchita", "Pérola d'Oeste", "Realeza", "Renascença", "Salgado Filho", "Santa Izabel do Oeste", "Santo Antônio do Sudoeste", "Verê"],
+    "Guarapuava": ["Campina do Simão", "Candói", "Cantagalo", "Foz do Jordão", "Goioxim", "Guarapuava", "Pinhão", "Reserva do Iguaçu", "Turvo"],
+    "Irati": ["Fernandes Pinheiro", "Guamiranga", "Imbituva", "Inácio Martins", "Irati", "Mallet", "Prudentópolis", "Rebouças", "Rio Azul", "Teixeira Soares"],
+    "Ivaiporã": ["Arapuã", "Ariranha do Ivaí", "Borrazópolis", "Cruzmaltina", "Faxinal", "Godoy Moreira", "Grandes Rios", "Ivaiporã", "Jardim Alegre", "Lidianópolis", "Lunardelli", "Rio Branco do Ivaí", "Rosário do Ivaí", "São João do Ivaí", "São Pedro do Ivaí"],
+    "Laranjeiras do Sul": ["Diamante do Sul", "Espigão Alto do Iguaçu", "Guaraniaçu", "Laranjeiras do Sul", "Marquinho", "Nova Laranjeiras", "Porto Barreiro", "Quedas do Iguaçu", "Rio Bonito do Iguaçu", "Virmond"],
+    "Londrina": ["Alvorada do Sul", "Bela Vista do Paraíso", "Cafeara", "Cambé", "Centenário do Sul", "Florestópolis", "Guaraci", "Ibiporã", "Jaguapitã", "Londrina", "Lupionópolis", "Miraselva", "Pitangueiras", "Porecatu", "Prado Ferreira", "Primeiro de Maio", "Rolândia", "Sertanópolis", "Tamarana"],
+    "Maringá": ["Astorga", "Atalaia", "Colorado", "Doutor Camargo", "Floraí", "Floresta", "Flórida", "Iguaraçu", "Itaguajé", "Itambé", "Ivatuba", "Lobato", "Mandaguari", "Mandaguaçu", "Marialva", "Maringá", "Munhoz de Melo", "Nossa Senhora das Graças", "Nova Esperança", "Ourizona", "Paiçandu", "Presidente Castelo Branco", "Santa Fé", "Santa Inês", "Santo Inácio", "Sarandi", "São Jorge do Ivaí", "Uniflor", "Ângulo"],
+    "Paranaguá": ["Antonina", "Guaraqueçaba", "Guaratuba", "Matinhos", "Morretes", "Paranaguá", "Pontal do Paraná"],
+    "Paranavaí": ["Alto Paraná", "Amaporã", "Cruzeiro do Sul", "Diamante do Norte", "Guairaçá", "Inajá", "Itaúna do Sul", "Jardim Olinda", "Loanda", "Marilena", "Mirador", "Nova Aliança do Ivaí", "Nova Londrina", "Paranacity", "Paranapoema", "Paranavaí", "Paraíso do Norte", "Planaltina do Paraná", "Porto Rico", "Querência do Norte", "Santa Cruz de Monte Castelo", "Santa Isabel do Ivaí", "Santa Mônica", "Santo Antônio do Caiuá", "São Carlos do Ivaí", "São João do Caiuá", "São Pedro do Paraná", "Tamboara", "Terra Rica"],
+    "Pato Branco": ["Bom Sucesso do Sul", "Chopinzinho", "Clevelândia", "Coronel Domingos Soares", "Coronel Vivida", "Honório Serpa", "Itapejara d'Oeste", "Mangueirinha", "Mariópolis", "Palmas", "Pato Branco", "Saudade do Iguaçu", "Sulina", "São João", "Vitorino"],
+    "Pitanga": ["Boa Ventura de São Roque", "Cândido de Abreu", "Laranjal", "Manoel Ribas", "Mato Rico", "Nova Tebas", "Palmital", "Pitanga", "Santa Maria do Oeste"],
+    "Ponta Grossa": ["Arapoti", "Carambeí", "Castro", "Imbaú", "Ipiranga", "Ivaí", "Jaguariaíva", "Ortigueira", "Palmeira", "Piraí do Sul", "Ponta Grossa", "Porto Amazonas", "Reserva", "Sengés", "São João do Triunfo", "Telêmaco Borba", "Tibagi", "Ventania"],
+    "Santo Antônio da Platina": ["Barra do Jacaré", "Cambará", "Carlópolis", "Conselheiro Mairinck", "Curiúva", "Figueira", "Guapirama", "Ibaiti", "Jaboti", "Jacarezinho", "Japira", "Joaquim Távora", "Jundiaí do Sul", "Pinhalão", "Quatiguá", "Ribeirão Claro", "Salto do Itararé", "Santana do Itararé", "Santo Antônio da Platina", "Siqueira Campos", "São José da Boa Vista", "Tomazina", "Wenceslau Braz"],
+    "Toledo": ["Assis Chateaubriand", "Entre Rios do Oeste", "Formosa do Oeste", "Guaíra", "Iracema do Oeste", "Jesuítas", "Marechal Cândido Rondon", "Maripá", "Mercedes", "Nova Santa Rosa", "Ouro Verde do Oeste", "Palotina", "Pato Bragado", "Quatro Pontes", "Santa Helena", "São José das Palmeiras", "São Pedro do Iguaçu", "Terra Roxa", "Toledo", "Tupãssi"],
+    "Umuarama": ["Alto Paraíso", "Alto Piquiri", "Altônia", "Brasilândia do Sul", "Cafezal do Sul", "Cruzeiro do Oeste", "Douradina", "Esperança Nova", "Francisco Alves", "Icaraíma", "Iporã", "Ivaté", "Maria Helena", "Mariluz", "Nova Olímpia", "Perobal", "Pérola", "São Jorge do Patrocínio", "Tapira", "Umuarama", "Xambrê"],
+    "União da Vitória": ["Antônio Olinto", "Bituruna", "Cruz Machado", "General Carneiro", "Paula Freitas", "Paulo Frontin", "Porto Vitória", "São Mateus do Sul", "União da Vitória"]
+  };
+
+  const SISTEMAS = { ceu: 'Céu Aberto', protegido: 'Ambiente Protegido' };
+  const MESES = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+  const FIM_MES = [31,28,31,30,31,30,31,31,30,31,30,31];
+  // 36 decênios: "Jan 1-10", "Jan 11-20", "Jan 21-31", ...
+  const DECENIOS = MESES.flatMap((m, i) => [`${m} 1-10`, `${m} 11-20`, `${m} 21-${FIM_MES[i]}`]);
+
+  const $ = (sel, raiz = document) => raiz.querySelector(sel);
+  const $$ = (sel, raiz = document) => [...raiz.querySelectorAll(sel)];
+  const form = $('#formulario');
+
+  // ---------- Região → Município
+  const selReg = $('#regional'), selMun = $('#municipio');
+  Object.keys(REGIONAIS).forEach(r => selReg.add(new Option(r, r)));
+  selReg.addEventListener('change', () => {
+    selMun.length = 0;
+    const lista = REGIONAIS[selReg.value];
+    selMun.disabled = !lista;
+    selMun.add(new Option(lista ? 'Selecione o município…' : 'Selecione a região primeiro', ''));
+    (lista || []).slice().sort((a, b) => a.localeCompare(b, 'pt-BR'))
+      .forEach(m => selMun.add(new Option(m, m)));
+  });
+
+  // ---------- Grade de decênios
+  function montarGrade(el, prefixo) {
+    el.innerHTML = '<div class="cab"><span></span><span>1–10</span><span>11–20</span><span>21–fim</span></div>' +
+      MESES.map((m, i) => `<div class="mes"><b>${m}</b>${[0, 1, 2].map(d => {
+        const idx = i * 3 + d;
+        return `<label title="${DECENIOS[idx]}"><input type="checkbox" data-dec="${idx}" aria-label="${prefixo}: ${DECENIOS[idx]}"><span>${['1–10', '11–20', '21–' + FIM_MES[i]][d]}</span></label>`;
+      }).join('')}</div>`).join('');
+  }
+  function atualizarContador(raiz, nome) {
+    const n = $$(`[data-grade="${nome}"] input:checked`, raiz).length;
+    $(`[data-contador="${nome}"]`, raiz).textContent =
+      n ? `${n} decênio${n > 1 ? 's' : ''} marcado${n > 1 ? 's' : ''}` : 'Nenhum decênio marcado';
+  }
+  function ligarGrade(raiz, nome) {
+    const grade = $(`[data-grade="${nome}"]`, raiz);
+    grade.addEventListener('change', () => { atualizarContador(raiz, nome); limparErro(grade.closest('.campo')); });
+    $(`[data-limpar="${nome}"]`, raiz).addEventListener('click', () => {
+      $$('input', grade).forEach(c => c.checked = false); atualizarContador(raiz, nome);
+    });
+  }
+
+  // Geada (uma vez por município)
+  const blocoGeada = $('[data-grade="geada"]').closest('.bloco');
+  montarGrade($('[data-grade="geada"]'), 'Geada');
+  ligarGrade(blocoGeada, 'geada');
+  $('#sem-geada').addEventListener('change', e => {
+    const grade = $('[data-grade="geada"]');
+    $$('input', grade).forEach(c => { c.disabled = e.target.checked; if (e.target.checked) c.checked = false; });
+    grade.style.opacity = e.target.checked ? .45 : 1;
+    atualizarContador(blocoGeada, 'geada'); limparErro(grade.closest('.campo'));
+  });
+
+  // ---------- Blocos por sistema
+  const blocos = {};
+  function criarBloco(chave) {
+    const no = $('#modelo-sistema').content.firstElementChild.cloneNode(true);
+    no.dataset.sistema = chave;
+    if (chave === 'protegido') no.classList.add('protegido');
+    $('.nome-sis', no).textContent = SISTEMAS[chave];
+    $$('.pilulas', no).forEach(p => {
+      const nome = `${chave}-${p.dataset.nome}`;
+      p.innerHTML = ['Sim', 'Não'].map(v =>
+        `<label><input type="radio" name="${nome}" value="${v}"><span>${v}</span></label>`).join('');
+      p.addEventListener('change', () => limparErro(p.closest('.item')));
+    });
+    montarGrade($('[data-grade="periodo"]', no), `${SISTEMAS[chave]}, produção`);
+    ligarGrade(no, 'periodo');
+    $$('input[type=text],input[type=number]', no).forEach(i => i.addEventListener('input', () => limparErro(i.closest('.campo'))));
+    return no;
+  }
+  function renumerar() {
+    let n = 3;
+    $$('#blocos-sistemas .bloco').forEach(b => $('.num', b).textContent = n++);
+    $('#num-geada').textContent = n++;
+    $('#num-obs').textContent = n;
+  }
+  $$('input[name=sistema]').forEach(cb => cb.addEventListener('change', () => {
+    limparErro($('[data-campo="sistemas"]'));
+    const k = cb.value;
+    if (cb.checked) {
+      blocos[k] = blocos[k] || criarBloco(k);  // mantém o que já foi preenchido
+      // Céu Aberto sempre antes de Ambiente Protegido
+      const destino = $('#blocos-sistemas');
+      if (k === 'ceu') destino.prepend(blocos[k]); else destino.append(blocos[k]);
+    } else if (blocos[k]) {
+      blocos[k].remove();
+    }
+    renumerar();
+  }));
+
+  // ---------- Validação
+  function marcarErro(campo) { campo.classList.add('com-erro'); $$('input,select', campo).forEach(i => i.matches('[type=text],[type=number],select') && i.classList.add('invalido')); }
+  function limparErro(campo) { if (!campo) return; campo.classList.remove('com-erro'); $$('.invalido', campo).forEach(i => i.classList.remove('invalido')); }
+
+  function validar() {
+    $$('.com-erro').forEach(limparErro);
+    const erros = [];
+    const exigir = (ok, campo) => { if (!ok) { marcarErro(campo); erros.push(campo); } };
+
+    exigir($('#tecnico').value.trim(), $('[data-campo="tecnico"]'));
+    exigir(selReg.value, $('[data-campo="regional"]'));
+    exigir(selMun.value, $('[data-campo="municipio"]'));
+
+    const escolhidos = $$('input[name=sistema]:checked').map(c => c.value);
+    exigir(escolhidos.length, $('[data-campo="sistemas"]'));
+
+    escolhidos.forEach(k => {
+      const b = blocos[k];
+      let simnaoOk = true;
+      ['irrigacao', 'adubMineral', 'adubOrganica'].forEach(n => {
+        const item = $(`[data-campo="${n}"]`, b);
+        if (!$(`input[name="${k}-${n}"]:checked`, b)) { item.classList.add('com-erro'); simnaoOk = false; erros.push(item); }
+      });
+      $('.msg-simnao', b).style.display = simnaoOk ? '' : 'block';
+      exigir($$('[data-grade="periodo"] input:checked', b).length, $('[data-campo="periodo"]', b));
+      const ciclo = Number($('[data-nome="ciclo"]', b).value);
+      exigir(Number.isInteger(ciclo) && ciclo >= 30 && ciclo <= 365, $('[data-campo="ciclo"]', b));
+      exigir($$('[data-nome="cultivar"]', b).some(i => i.value.trim()), $('[data-campo="cultivares"]', b));
+    });
+
+    exigir($('#sem-geada').checked || $$('[data-grade="geada"] input:checked').length, $('[data-campo="geada"]'));
+    return erros;
+  }
+
+  // Ao corrigir qualquer campo, remove o destaque de erro dele.
+  ['input', 'change'].forEach(t => form.addEventListener(t, ev => {
+    if (ev.target.closest('[data-grade]')) return;
+    limparErro(ev.target.closest('.item') || ev.target.closest('.campo'));
+  }));
+
+  // ---------- Montagem das linhas (uma linha por sistema de produção)
+  function marcados(grade) {
+    const sel = new Set($$('input:checked', grade).map(c => +c.dataset.dec));
+    return DECENIOS.map((_, i) => sel.has(i) ? 1 : 0);
+  }
+  function montarLinhas() {
+    const idEnvio = Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 6).toUpperCase();
+    const geada = $('#sem-geada').checked ? DECENIOS.map(() => 0) : marcados($('[data-grade="geada"]'));
+    return $$('input[name=sistema]:checked').map(cb => {
+      const k = cb.value, b = blocos[k];
+      const resp = n => $(`input[name="${k}-${n}"]:checked`, b).value;
+      const cult = $$('[data-nome="cultivar"]', b).map(i => i.value.trim()).filter(Boolean);
+      const periodo = marcados($('[data-grade="periodo"]', b));
+      const linha = {
+        'ID do envio': idEnvio,
+        'Técnico': $('#tecnico').value.trim(),
+        'Região': selReg.value,
+        'Município': selMun.value,
+        'Tipo de produção': SISTEMAS[k],
+        'Irrigação': resp('irrigacao'),
+        'Adubação mineral': resp('adubMineral'),
+        'Adubação orgânica': resp('adubOrganica'),
+        'Ciclo médio (dias)': Number($('[data-nome="ciclo"]', b).value),
+      };
+      for (let i = 0; i < 5; i++) linha[`Cultivar ${i + 1}`] = cult[i] || '';
+      linha['Sem geada'] = $('#sem-geada').checked ? 'Sim' : 'Não';
+      linha['Observações'] = $('#observacoes').value.trim();
+      DECENIOS.forEach((d, i) => linha[`Produção ${d}`] = periodo[i]);
+      DECENIOS.forEach((d, i) => linha[`Geada ${d}`] = geada[i]);
+      return linha;
+    });
+  }
+
+  // ---------- Envio
+  const botao = $('#enviar'), aviso = $('#aviso');
+  function mostrar(tipo, texto) { aviso.className = 'aviso ' + tipo; aviso.textContent = texto; }
+
+  form.addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const erros = validar();
+    if (erros.length) {
+      mostrar('erro', 'Há campos a corrigir, destacados em vermelho.');
+      erros[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    if (URL_APPS_SCRIPT.startsWith('COLE_AQUI')) {
+      console.table(montarLinhas());
+      mostrar('erro', 'Formulário em rascunho: falta configurar a URL do Apps Script. (As linhas que seriam gravadas aparecem no console do navegador.)');
+      return;
+    }
+
+    botao.disabled = true; botao.textContent = 'Enviando…'; aviso.className = 'aviso';
+    try {
+      // Enviado como texto simples para evitar o bloqueio de CORS do Apps Script.
+      const r = await fetch(URL_APPS_SCRIPT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ formulario: FORMULARIO, armadilha: $('#site_url').value, linhas: montarLinhas() }),
+      });
+      const dados = await r.json();
+      if (!dados.ok) throw new Error(dados.erro || 'Falha no envio.');
+
+      form.reset();
+      selReg.dispatchEvent(new Event('change'));
+      $('#sem-geada').dispatchEvent(new Event('change'));
+      Object.keys(blocos).forEach(k => { blocos[k].remove(); delete blocos[k]; });
+      renumerar();
+      mostrar('ok', 'Levantamento registrado com sucesso. Obrigado! Você já pode preencher outro município.');
+      aviso.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } catch (e) {
+      console.error(e);
+      mostrar('erro', 'Não foi possível enviar agora. Verifique a conexão e tente novamente; os dados preenchidos foram mantidos.');
+    } finally {
+      botao.disabled = false; botao.textContent = 'Enviar levantamento';
+    }
+  });
+</script>
+</body>
+</html>

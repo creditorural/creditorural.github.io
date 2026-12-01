@@ -1,59 +1,55 @@
-# Formulário de Perguntas → Planilha Google (Apps Script)
+# Formulários de campo → Planilha Google (Apps Script)
 
-O formulário fica em `formulario/index.html` (publicado em
-`https://creditorural.github.io/formulario/`). Cada envio é recebido pelo
-script `Code.gs` e gravado como uma nova linha na planilha.
+| Formulário | Endereço | Aba da planilha |
+|---|---|---|
+| Levantamento de Tecnologia: Tomate | `creditorural.github.io/formulario/tomate/` | `Tomate - Tecnologia` |
+
+Cada envio é recebido pelo script `Code.gs` e gravado na planilha.
+
+## Como os dados ficam na planilha (Tomate)
+
+- **Uma linha por sistema de produção.** Se o técnico marcar Céu Aberto e
+  Ambiente Protegido, o envio gera duas linhas com o mesmo **ID do envio**.
+- Colunas fixas: Data/hora, ID do envio, Técnico, Região, Município, Tipo de produção,
+  Irrigação, Adubação mineral, Adubação orgânica, Ciclo médio (dias), Cultivar 1 a 5,
+  Sem geada, Observações.
+- **36 colunas "Produção Jan 1-10" … "Produção Dez 21-31"** e
+  **36 colunas "Geada Jan 1-10" … "Geada Dez 21-31"**, com 1 (marcado) ou 0.
+  Assim, um `SOMA` ou tabela dinâmica por coluna mostra o calendário de
+  produção e de geada por região ou sistema.
+- A geada é informada uma vez por município e repetida nas linhas de cada sistema.
 
 ## 1. Criar a planilha e o script
 
-1. Crie uma planilha nova no Google Planilhas (ex.: "Formulário de Perguntas").
-2. Na planilha, abra **Extensões → Apps Script**.
-3. Apague o conteúdo do arquivo `Código.gs` e cole todo o conteúdo de `apps-script/Code.gs`.
-4. Salve (ícone de disquete).
-5. No seletor de funções, escolha **configurar** e clique em **Executar**.
-   Autorize o acesso quando solicitado. Isso cria a aba **Respostas** com os cabeçalhos.
-
-> Se preferir criar o script fora da planilha (em script.google.com), preencha
-> `ID_PLANILHA` com o ID da planilha (o trecho entre `/d/` e `/edit` na URL).
+1. Crie uma planilha no Google Planilhas.
+2. Abra **Extensões → Apps Script**, apague o conteúdo de `Código.gs` e cole o de `apps-script/Code.gs`. Salve.
+3. Selecione a função **configurar** e clique em **Executar**. Autorize o acesso.
+   A aba `Tomate - Tecnologia` é criada; os cabeçalhos aparecem no primeiro envio.
 
 ## 2. Publicar como Web App
 
-1. Clique em **Implantar → Nova implantação**.
-2. Em "Selecione o tipo", escolha **App da Web**.
-3. Configure:
-   - **Executar como:** Eu (sua conta)
-   - **Quem pode acessar:** Qualquer pessoa
-4. Clique em **Implantar** e copie a **URL do app da Web** (termina em `/exec`).
-5. Teste abrindo a URL no navegador: deve aparecer `{"ok":true,...}`.
+1. **Implantar → Nova implantação → App da Web**.
+2. **Executar como:** Eu · **Quem pode acessar:** Qualquer pessoa.
+3. Copie a URL (termina em `/exec`) e teste no navegador: deve aparecer `{"ok":true,...}`.
 
-## 3. Ligar o formulário ao script
+## 3. Ligar o formulário
 
-Em `formulario/index.html`, substitua:
+Em `formulario/tomate/index.html`, troque `COLE_AQUI_A_URL_DO_WEB_APP` pela URL copiada.
+Enquanto a URL não estiver configurada, o botão de enviar valida o formulário e mostra
+no console do navegador as linhas que seriam gravadas (útil para testar).
 
-```js
-const URL_APPS_SCRIPT = 'COLE_AQUI_A_URL_DO_WEB_APP';
-```
+## Novos formulários
 
-pela URL copiada. Publique a alteração no GitHub.
+1. Copie a pasta `formulario/tomate/` (ex.: `formulario/morango/`) e mude `FORMULARIO = 'morango'`.
+2. Em `Code.gs`, acrescente em `FORMULARIOS`: `morango: 'Morango - Tecnologia',`.
+3. Republique: **Implantar → Gerenciar implantações → Editar → Nova versão** (a URL não muda).
 
-## Alterar as perguntas
+As colunas são criadas a partir dos nomes enviados pela página; perguntas novas viram
+colunas novas no fim da aba, sem alterar o script.
 
-Cada pergunta precisa existir nos **dois** arquivos com o mesmo nome:
+## Proteções
 
-- No HTML, o atributo `name` do campo (ex.: `<input name="telefone">`).
-- No `Code.gs`, uma linha em `CAMPOS` (ex.: `['telefone', 'Telefone'],`).
-
-A ordem de `CAMPOS` define a ordem das colunas. Se mudar as colunas depois de
-já haver respostas, ajuste os cabeçalhos da planilha manualmente (ou renomeie
-a aba antiga para que uma nova seja criada).
-
-**Importante:** depois de editar o `Code.gs`, publique de novo em
-**Implantar → Gerenciar implantações → (lápis) Editar → Versão: Nova versão → Implantar**.
-Assim a URL continua a mesma.
-
-## Proteções incluídas
-
-- `LockService`: evita perda de linhas quando várias pessoas enviam ao mesmo tempo.
-- Campo invisível (`site_url`) que descarta envios automáticos de robôs.
-- Textos que começam com `=`, `+`, `-` ou `@` são gravados como texto, não como fórmula.
-- Campos obrigatórios validados no navegador e no script.
+- `LockService` evita perda de linhas em envios simultâneos.
+- Campo invisível descarta envios de robôs.
+- Textos iniciados por `=`, `+`, `-` ou `@` são gravados como texto, não como fórmula.
+- Validação no navegador (campos obrigatórios destacados) e no script.
