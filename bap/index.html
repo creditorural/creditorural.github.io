@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Banco do Agricultor Paranaense</title>
-<meta name="claude:search" content="Painel do Banco do Agricultor Paranaense com valor financiado, juros ressarcidos previstos e número de projetos no Paraná. Filtros por período e cadeia produtiva, gráfico mensal com média, ano a ano ou série completa, e tabela de cadeias por ano. Só números agregados.">
+<meta name="claude:search" content="Painel do Banco do Agricultor Paranaense com valor financiado, juros ressarcidos previstos e número de projetos no Paraná. Filtros por período e seção do Decreto, gráfico mensal com média, ano a ano ou série completa, e tabela de seções do Decreto por ano. Só números agregados.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -108,12 +108,12 @@ footer p{margin:0 0 8px}
   <header class="top">
     <div>
       <h1>Banco do Agricultor Paranaense</h1>
-      <p class="sub">Projetos contratados com subvenção de juros do Estado, no Paraná, por data de contratação e cadeia produtiva</p>
+      <p class="sub">Projetos contratados com subvenção de juros do Estado, no Paraná, por data de contratação e seção do Decreto nº 10.163/2022</p>
     </div>
     <div class="filters">
       <label>De<select id="fY0" class="yr"></select></label>
       <label>Até<select id="fY1" class="yr"></select></label>
-      <label>Cadeia produtiva<select id="fCad"><option value="">Todas as cadeias</option></select></label>
+      <label>Seção do Decreto<select id="fCad"><option value="">Todas as seções</option></select></label>
     </div>
   </header>
 
@@ -148,14 +148,14 @@ footer p{margin:0 0 8px}
 
   <div class="grid">
     <section class="panel">
-      <h2>Cadeia produtiva</h2>
-      <p class="hint">Valor financiado no período escolhido; clique para filtrar</p>
+      <h2>Seções do Decreto</h2>
+      <p class="hint">Valor financiado no período escolhido, na ordem das seções do Capítulo II; clique para filtrar</p>
       <div class="lead" id="cadLead"></div>
       <div class="bars" id="cad"></div>
     </section>
     <section class="panel">
       <div class="phead" style="margin-bottom:8px">
-        <div><h2>Cadeias por ano</h2><p class="hint" style="margin:2px 0 0" id="matHint"></p></div>
+        <div><h2>Seções por ano</h2><p class="hint" style="margin:2px 0 0" id="matHint"></p></div>
       </div>
       <div class="tbl-wrap"><table id="mat"></table></div>
     </section>
@@ -163,13 +163,14 @@ footer p{margin:0 0 8px}
 
   <footer>
     <p>Fonte: consolidado do Banco do Agricultor Paranaense de dezembro de 2026, com os projetos informados pelos agentes financeiros. A data usada é a data de liberação do crédito informada pelo agente, tratada como data de contratação. Valor financiado é o valor liberado; juros ressarcidos previstos* é a coluna de juros a ressarcir pelo Estado, calculada pelo agente para todo o prazo do contrato. Projetos encerrados antes do prazo continuam com o valor previsto original.</p>
-    <p>Sigilo: a página traz só totais do Paraná, sem município, regional, público, agente financeiro ou qualquer dado de contrato. Todo número publicado soma pelo menos 3 projetos. Por isso Agroindústrias, Cooperativas, Pinhão e erva-mate, Produção de água e Energia trifásica aparecem juntas em Outras cadeias; a série mensal por cadeia existe só para energia solar e leite, e na de energia solar abril e maio de 2022 aparecem somados. As demais cadeias aparecem por ano.</p>
+    <p>Seções conforme o Capítulo II do Decreto nº 10.163/2022, na ordem do Decreto. A Seção IV (Pecuária) inclui os projetos de bovinocultura de leite; a Seção IX (Energia renovável) aparece em duas partes, solar fotovoltaica e biomassa, biogás e biometano, com os 2 projetos de transformação para rede trifásica somados a esta última.</p>
+    <p>Sigilo: a página traz só totais do Paraná, sem município, regional, público, agente financeiro ou qualquer dado de contrato, e todo número publicado soma pelo menos 3 projetos. Por isso as Seções II (Cooperativas), III (Agroindústrias), V (Água) e VI (Pinhão e erva-mate), que têm anos com menos de 3 projetos, aparecem só com o total de junho de 2021 a novembro de 2026; a série mensal por seção existe só para energia solar fotovoltaica, com abril e maio de 2022 somados; as demais seções aparecem por ano.</p>
     <p>A média por mês soma cada mês nos anos escolhidos e divide pelo número de anos em que aquele mês tem dados completos: a base começa em junho de 2021, e outubro e novembro de 2026 ficam fora da média.</p>
   </footer>
 </div>
 
 <script>
-const D={"t0":5,"cad":["Energia solar fotovoltaica","Bovinocultura de leite","Pecuária","Irrigação","Seda, café, olericultura, orgânicos, flores e frutas","Biomassa, biogás e biometano","Piscicultura","Turismo rural","Apicultura","Outras cadeias"],"anos":[2021,2022,2023,2024,2025,2026],"ano":[[[465,70772651,16989625,18942709],[1598,289946082,109711916,126520900],[1599,242141633,76182243,107527705],[1260,117994490,27517416,38329461],[540,46672398,8886809,13964729],[506,35938134,6938000,9460742]],[[0,0,0,0],[0,0,0,0],[0,0,0,0],[625,64521084,19243437,19290979],[1125,132056689,45139822,45288941],[2646,309963578,114391236,114498796]],[[340,25806766,3061526,5505603],[221,18432709,2198624,5174635],[254,20027720,2575618,5812463],[419,41253733,5842034,10569071],[520,65398855,7645527,19396467],[349,44124732,5493198,15862759]],[[69,8786744,2415224,2427621],[44,8092520,3616318,4155370],[22,2534242,1148254,1200620],[67,18494859,3494586,7853209],[43,30104593,3905238,11543855],[45,14819762,3320796,6980497]],[[36,1954333,250310,350966],[41,2647083,367698,798135],[70,4217081,787717,1084179],[167,12242628,2841820,2898414],[111,9281130,2128951,2755604],[210,17557390,5671190,5672231]],[[0,0,0,0],[16,10017138,5322773,5322773],[9,5587424,1708055,2262468],[15,12028817,3284379,6512522],[4,758900,193972,255150],[4,2645948,711536,1293251]],[[5,614613,77534,171139],[8,1390682,186149,519624],[15,2414244,290044,739023],[27,2996882,517715,893495],[22,3140420,419478,690796],[40,6978218,700988,1171832]],[[0,0,0,0],[3,290650,33764,109472],[3,603664,74678,264514],[13,2137705,668092,668102],[14,2801819,1012327,1126847],[22,3896533,1231583,1463489]],[[0,0,0,0],[0,0,0,0],[8,701419,206720,218890],[20,1986241,735872,735872],[22,1888249,564939,719710],[26,3603080,1616938,1616938]],[[8,1722998,168352,351797],[4,666244,80607,170796],[5,1054194,156147,366427],[53,4784242,1424799,1552221],[23,2067457,548640,671868],[64,6331775,2402098,2413376]]],"mes":{"":[[10,738838,108039,175042],[23,2057921,282233,436789],[57,4212212,582713,970349],[114,10347533,1366805,2200397],[164,17682698,3612178,4149527],[279,36215953,8136237,9354655],[276,38402949,8874366,10463076],[143,20569965,4708545,5768661],[84,13651670,2851440,4286177],[85,21050743,4682069,9008206],[48,11239507,2283499,5069660],[21,5110183,1156874,2530573],[29,8002656,1968244,3882312],[61,13526633,3135026,3765084],[189,24712533,7476869,8862933],[292,47539915,21011603,22066279],[331,47115106,20605747,21855999],[251,39154122,15592768,16654596],[401,79810076,36045168,39021223],[516,81898776,33069461,41014457],[210,35930681,12961822,18074256],[204,32659445,9316786,14610193],[75,11180409,2474750,4357075],[65,12527109,2617937,5124167],[57,8102343,1684501,2735365],[35,5042938,938467,1907435],[83,13005431,2084450,4474068],[78,8705203,1604546,2950717],[126,15499234,3233670,5374419],[269,27495133,6344932,9525704],[267,27234921,6798155,9328432],[188,18662961,4136102,5314086],[180,20843767,5274027,7987470],[210,22559140,5225830,7667767],[199,19476899,4588327,6928751],[146,14806072,3488792,5222609],[210,16750308,3962395,4972551],[63,4963953,1053464,1299632],[100,9689894,2281330,3043933],[283,31275518,6991691,9884860],[304,32530654,8113805,9797015],[344,34014539,8679417,10287203],[439,52866975,11774970,16897471],[304,31063699,7002304,9382475],[202,19058697,3262274,5535575],[157,15561922,2368295,4658527],[246,25882170,3621014,7123726],[175,31460946,3300097,9271856],[112,13616638,2965127,4603306],[102,11991256,2756166,3093089],[63,9035877,2336744,3047350],[156,18998210,5236411,6242511],[223,32083635,9259232,10587111],[280,34125342,11051583,12611580],[404,51292116,17286456,20256862],[323,42879390,13823906,15775544],[270,34011392,10289147,13229993],[357,39360631,12123977,13848409],[491,58166705,18671000,21230983],[434,44306661,14945031,16886480],[538,57648373,19984474,21721754],[324,38599816,14226159,14987418],[361,39094202,12033129,13341449],[421,46050066,14175572,15550146],[270,32316011,8743902,9948765],[123,13425902,3461268,3912972]],"0":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[9,1466691,318490,372973],[66,9121190,1990311,2032755],[184,29169551,7281729,7883167],[206,31015219,7399096,8653813],[98,17322787,4348276,5115408],[72,12726268,2736606,4088985],[81,20778438,4639497,8957008],[64,15547619,3336830,7330967],null,[26,6878929,1747052,3287549],[49,11724326,2776832,3212538],[131,19531956,6523335,7192035],[239,40415771,18556864,18916878],[272,38351510,17795096,18051388],[217,35724496,14893834,15569565],[349,70943983,32357695,34798578],[461,75208032,31419364,38499532],[188,33075021,11991997,16756989],[184,30975490,9085147,14123698],[63,10060278,2352797,4052207],[57,10501251,2386271,4569155],[44,7002869,1532879,2366766],[27,4405637,845373,1705212],[55,10921333,1839937,3888301],[49,6137750,1298392,2231099],[87,12142581,2780563,4372079],[190,20837024,5066302,7401245],[194,20874367,5583221,7561423],[114,11703201,2711214,3415066],[130,12723367,3245212,4523788],[132,15206451,3895048,5511684],[112,10707674,2741955,4040477],[88,7900676,2113123,3042673],[125,10559311,2702014,3287251],[42,2819688,648058,780500],[46,4666575,1168843,1709959],[90,10239564,1846555,3783007],[105,9872133,2212165,2828907],[142,11007204,2038477,2719880],[134,10588646,2194751,2686268],[92,8932599,1844822,3078459],[87,5883537,1032645,1554419],[66,5923347,1080551,1967085],[93,8155207,1369334,1890309],[57,4629176,904281,1549428],[24,1473783,245611,363153],[21,1591163,250850,250850],[9,344326,58395,58395],[19,2081094,356135,741548],[8,516666,71630,71630],[13,1427544,441859,655930],[51,5713955,1230697,1783524],[33,2434327,485932,572136],[35,2122339,452490,465089],[70,4751023,854601,1064925],[67,6009135,1341419,2117514],[56,3111643,583556,1127515],[72,5236294,1145335,1526984],[35,2822588,843867,875885],[55,3251589,494261,613341],[53,3982876,518804,879618],[21,1379551,130945,130945],[9,836769,86790,86790]],"1":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[20,2013351,602738,602738],[115,12043820,3588080,3634982],[138,13444725,3985573,3985573],[142,15331394,4731933,4731933],[210,21687793,6335113,6335753],[133,12826200,3698563,3698563],[32,2925924,769292,826387],[9,867400,248507,248507],[6,616097,135962,154196],[28,2384279,694010,694010],[47,4487727,1165973,1165973],[62,7063022,1893129,1906983],[34,4297979,1548764,1548764],[104,12471754,4165995,4177468],[184,25438791,8392553,8392553],[212,26020305,9565863,9592852],[274,32657210,12861211,12882686],[225,29037521,11189156,11270134],[170,18975620,6875665,6886365],[220,26016586,9571746,9571746],[322,38930958,14543995,14543995],[288,31313563,12100345,12100345],[376,42023590,15878201,15878201],[242,30224468,11960151,11960151],[226,26056703,9532060,9532060],[292,34195128,12274435,12274435],[202,23989452,7548959,7564841],[83,9199988,2916524,2916524]]},"mesCad":[0,1],"fusao":[15,16]};
+const D={"t0":5,"sec":[["I","Irrigação"],["II","Cooperativas"],["III","Agroindústrias"],["IV","Pecuária (inclui bovinocultura de leite)"],["V","Produção, captação e reservação de água"],["VI","Produção de pinhão e erva-mate"],["VII","Piscicultura"],["VIII","Seda, café, olericultura, produção orgânica e agroecológica, floricultura e fruticultura"],["IX","Energia renovável: solar fotovoltaica"],["IX","Energia renovável: biomassa, biogás, biometano e rede trifásica"],["X","Turismo rural"],["XI","Apicultura"]],"modo":["ano","periodo","periodo","ano","periodo","periodo","ano","ano","mes","ano","ano","ano"],"anos":[2021,2022,2023,2024,2025,2026],"ano":[[[69,8786744,2415224,2427621],[44,8092520,3616318,4155370],[22,2534242,1148254,1200620],[67,18494859,3494586,7853209],[43,30104593,3905238,11543855],[45,14819762,3320796,6980497]],null,null,[[340,25806766,3061526,5505603],[221,18432709,2198624,5174635],[254,20027720,2575618,5812463],[1044,105774817,25085471,29860051],[1645,197455544,52785349,64685408],[2995,354088309,119884434,130361555]],null,null,[[5,614613,77534,171139],[8,1390682,186149,519624],[15,2414244,290044,739023],[27,2996882,517715,893495],[22,3140420,419478,690796],[40,6978218,700988,1171832]],[[36,1954333,250310,350966],[41,2647083,367698,798135],[70,4217081,787717,1084179],[167,12242628,2841820,2898414],[111,9281130,2128951,2755604],[210,17557390,5671190,5672231]],[[465,70772651,16989625,18942709],[1598,289946082,109711916,126520900],[1599,242141633,76182243,107527705],[1260,117994490,27517416,38329461],[540,46672398,8886809,13964729],[506,35938134,6938000,9460742]],[[0,0,0,0],[16,10017138,5322773,5322773],[9,5587424,1708055,2262468],[15,12028817,3284379,6512522],[4,758900,193972,255150],[6,2696684,729221,1310936]],[[0,0,0,0],[3,290650,33764,109472],[3,603664,74678,264514],[13,2137705,668092,668102],[14,2801819,1012327,1126847],[22,3896533,1231583,1463489]],[[0,0,0,0],[0,0,0,0],[8,701419,206720,218890],[20,1986241,735872,735872],[22,1888249,564939,719710],[26,3603080,1616938,1616938]]],"per":[[290,82832720,17900416,34161170],[9,3934928,484484,1095610],[79,7242384,2461692,2552087],[6499,721585866,205591023,241399714],[21,1207024,240355,246839],[46,4191838,1576428,1614264],[117,17535058,2191908,4185909],[635,47899644,12047686,13559528],[5968,803465387,246226008,314746247],[50,31088962,11238400,15663849],[55,9730372,3020443,3632424],[76,8178990,3124470,3291411]],"mes":{"":[[10,738838,108039,175042],[23,2057921,282233,436789],[57,4212212,582713,970349],[114,10347533,1366805,2200397],[164,17682698,3612178,4149527],[279,36215953,8136237,9354655],[276,38402949,8874366,10463076],[143,20569965,4708545,5768661],[84,13651670,2851440,4286177],[85,21050743,4682069,9008206],[48,11239507,2283499,5069660],[21,5110183,1156874,2530573],[29,8002656,1968244,3882312],[61,13526633,3135026,3765084],[189,24712533,7476869,8862933],[292,47539915,21011603,22066279],[331,47115106,20605747,21855999],[251,39154122,15592768,16654596],[401,79810076,36045168,39021223],[516,81898776,33069461,41014457],[210,35930681,12961822,18074256],[204,32659445,9316786,14610193],[75,11180409,2474750,4357075],[65,12527109,2617937,5124167],[57,8102343,1684501,2735365],[35,5042938,938467,1907435],[83,13005431,2084450,4474068],[78,8705203,1604546,2950717],[126,15499234,3233670,5374419],[269,27495133,6344932,9525704],[267,27234921,6798155,9328432],[188,18662961,4136102,5314086],[180,20843767,5274027,7987470],[210,22559140,5225830,7667767],[199,19476899,4588327,6928751],[146,14806072,3488792,5222609],[210,16750308,3962395,4972551],[63,4963953,1053464,1299632],[100,9689894,2281330,3043933],[283,31275518,6991691,9884860],[304,32530654,8113805,9797015],[344,34014539,8679417,10287203],[439,52866975,11774970,16897471],[304,31063699,7002304,9382475],[202,19058697,3262274,5535575],[157,15561922,2368295,4658527],[246,25882170,3621014,7123726],[175,31460946,3300097,9271856],[112,13616638,2965127,4603306],[102,11991256,2756166,3093089],[63,9035877,2336744,3047350],[156,18998210,5236411,6242511],[223,32083635,9259232,10587111],[280,34125342,11051583,12611580],[404,51292116,17286456,20256862],[323,42879390,13823906,15775544],[270,34011392,10289147,13229993],[357,39360631,12123977,13848409],[491,58166705,18671000,21230983],[434,44306661,14945031,16886480],[538,57648373,19984474,21721754],[324,38599816,14226159,14987418],[361,39094202,12033129,13341449],[421,46050066,14175572,15550146],[270,32316011,8743902,9948765],[123,13425902,3461268,3912972]],"8":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[9,1466691,318490,372973],[66,9121190,1990311,2032755],[184,29169551,7281729,7883167],[206,31015219,7399096,8653813],[98,17322787,4348276,5115408],[72,12726268,2736606,4088985],[81,20778438,4639497,8957008],[64,15547619,3336830,7330967],null,[26,6878929,1747052,3287549],[49,11724326,2776832,3212538],[131,19531956,6523335,7192035],[239,40415771,18556864,18916878],[272,38351510,17795096,18051388],[217,35724496,14893834,15569565],[349,70943983,32357695,34798578],[461,75208032,31419364,38499532],[188,33075021,11991997,16756989],[184,30975490,9085147,14123698],[63,10060278,2352797,4052207],[57,10501251,2386271,4569155],[44,7002869,1532879,2366766],[27,4405637,845373,1705212],[55,10921333,1839937,3888301],[49,6137750,1298392,2231099],[87,12142581,2780563,4372079],[190,20837024,5066302,7401245],[194,20874367,5583221,7561423],[114,11703201,2711214,3415066],[130,12723367,3245212,4523788],[132,15206451,3895048,5511684],[112,10707674,2741955,4040477],[88,7900676,2113123,3042673],[125,10559311,2702014,3287251],[42,2819688,648058,780500],[46,4666575,1168843,1709959],[90,10239564,1846555,3783007],[105,9872133,2212165,2828907],[142,11007204,2038477,2719880],[134,10588646,2194751,2686268],[92,8932599,1844822,3078459],[87,5883537,1032645,1554419],[66,5923347,1080551,1967085],[93,8155207,1369334,1890309],[57,4629176,904281,1549428],[24,1473783,245611,363153],[21,1591163,250850,250850],[9,344326,58395,58395],[19,2081094,356135,741548],[8,516666,71630,71630],[13,1427544,441859,655930],[51,5713955,1230697,1783524],[33,2434327,485932,572136],[35,2122339,452490,465089],[70,4751023,854601,1064925],[67,6009135,1341419,2117514],[56,3111643,583556,1127515],[72,5236294,1145335,1526984],[35,2822588,843867,875885],[55,3251589,494261,613341],[53,3982876,518804,879618],[21,1379551,130945,130945],[9,836769,86790,86790]]},"totAno":[[923,109658104,22962571,27749835],[1935,331483109,121517852,142771703],[1985,279281623,83129477,119476288],[2666,278440680,65570150,89303348],[2424,294170508,70445703,96413968],[3912,445859149,142477565,160433913]]};
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -186,18 +187,24 @@ const fmt=(k,v)=>k===0?nf0.format(v)+(v===1?' projeto':' projetos'):money(v);
 const fmtS=(k,v)=>k===0?nf0.format(v):short(v);
 const LAB=['Projetos','Valor financiado','Juros ressarcidos previstos*'];
 const CLS=['bn','bv','bj'],COL=['var(--blue)','var(--green)','var(--ochre)'];
+const NOME=i=>'Seção '+D.sec[i][0]+' · '+D.sec[i][1];
 const T0=D.t0,TMAX=T0+D.mes[''].length-1,TFULL=(2026-2021)*12+8;
 const yr=t=>2021+Math.floor(t/12),mo=t=>t%12;
 const Y0=D.anos[0],Y1=D.anos[D.anos.length-1];
 const S={y0:Y0,y1:Y1,cad:'',tl:'media',tm:1};
 const add=(a,b)=>{for(let i=0;i<4;i++)a[i]+=b[i];return a};
-const cell=(c,y)=>D.ano[c][y-Y0];
-function tot(cads,y0,y1){const a=[0,0,0,0];for(const c of cads)for(let y=y0;y<=y1;y++)add(a,cell(c,y));return a}
-const all=D.cad.map((_,i)=>i),sel=()=>S.cad===''?all:[+S.cad];
+const full=()=>S.y0===Y0&&S.y1===Y1;
+const cell=(c,y)=>D.ano[c]?D.ano[c][y-Y0]:null;
+// total de uma seção (c) ou de todas (c='') no intervalo; null se a seção só tem total do período
+function tot(c,y0,y1){const a=[0,0,0,0];
+  if(c===''){for(let y=y0;y<=y1;y++)add(a,D.totAno[y-Y0]);return a}
+  if(!D.ano[c])return y0===Y0&&y1===Y1?D.per[c].slice():null;
+  for(let y=y0;y<=y1;y++)add(a,cell(c,y));return a}
+const all=D.sec.map((_,i)=>i);
 const per=()=>S.y0===S.y1?String(S.y0):S.y0+' a '+S.y1;
 
 $('fY0').innerHTML=$('fY1').innerHTML=D.anos.map(y=>`<option>${y}</option>`).join('');$('fY0').value=Y0;$('fY1').value=Y1;
-$('fCad').innerHTML+=D.cad.map((c,i)=>`<option value="${i}">${esc(c)}</option>`).join('');
+$('fCad').innerHTML+=D.sec.map((c,i)=>`<option value="${i}">${esc(NOME(i))}</option>`).join('');
 $('fY0').onchange=e=>{S.y0=+e.target.value;if(S.y1<S.y0){S.y1=S.y0;$('fY1').value=S.y1}render()};
 $('fY1').onchange=e=>{S.y1=+e.target.value;if(S.y0>S.y1){S.y0=S.y1;$('fY0').value=S.y0}render()};
 $('fCad').onchange=e=>{S.cad=e.target.value;render()};
@@ -208,10 +215,12 @@ $('mat').onclick=e=>{const r=e.target.closest('[data-k]');if(!r)return;S.cad=S.c
 function press(s,b){document.querySelectorAll(s).forEach(x=>x.setAttribute('aria-pressed',x===b))}
 
 function render(){
-  const full=S.y0===Y0&&S.y1===Y1;
-  $('scopeTitle').textContent=S.cad===''?'Paraná':D.cad[+S.cad];
-  $('scopeNote').textContent=(S.cad===''?'Todas as cadeias produtivas':'Cadeia produtiva no Paraná')+' · contratações de '+(full?'junho de 2021 a novembro de 2026':per());
-  const a=tot(sel(),S.y0,S.y1),pr=tot(all,S.y0,S.y1);
+  const po=S.cad!==''&&D.modo[+S.cad]==='periodo';
+  if(po){S.y0=Y0;S.y1=Y1;$('fY0').value=Y0;$('fY1').value=Y1}
+  $('fY0').disabled=$('fY1').disabled=po;
+  $('scopeTitle').textContent=S.cad===''?'Paraná':'Seção '+D.sec[+S.cad][0]+' · '+D.sec[+S.cad][1];
+  $('scopeNote').textContent=(S.cad===''?'Todas as seções do Decreto':'Seção do Decreto no Paraná')+' · contratações de '+(full()?'junho de 2021 a novembro de 2026':per());
+  const a=tot(S.cad,S.y0,S.y1),pr=tot('',S.y0,S.y1);
   $('kpis').innerHTML=[
     ['',money(a[1]),'Valor financiado',S.cad===''?'valor liberado pelos agentes':pct(a[1],pr[1])+' do valor no período'],
     ['j',money(a[2]),'Juros ressarcidos previstos*',pct(a[2],a[3])+' dos juros totais dos contratos ('+money(a[3])+')'],
@@ -222,32 +231,38 @@ function render(){
 }
 
 function renderCad(){
-  const v=all.map(c=>tot([c],S.y0,S.y1)),T=tot(all,S.y0,S.y1),mx=Math.max(1,...v.map(a=>a[1]));
-  const ord=all.slice(0,-1).sort((a,b)=>v[b][1]-v[a][1]).concat(all.length-1);
-  $('cadLead').innerHTML=T[1]?`<span>${esc(D.cad[ord[0]])}</span><b>${pct(v[ord[0]][1],T[1])} do valor</b>`:'<span>Sem projetos</span>';
-  $('cad').innerHTML=ord.filter(c=>v[c][0]>0||S.cad===String(c)).map(c=>{const a=v[c],on=S.cad===String(c),off=S.cad!==''&&!on;
-    return `<button type="button" class="bar${on?' on':''}${off?' off':''}" data-k="${c}" aria-pressed="${on}"><span>${esc(D.cad[c])}</span><span class="t"><i style="width:${100*(a[1]-a[2])/mx}%;background:var(--green)"></i><i style="width:${100*a[2]/mx}%;background:var(--ochre)"></i></span><span class="n">${money(a[1])}<small>${nf0.format(a[0])} proj. · ${pct(a[1],T[1])}</small></span></button>`}).join('')
+  const v=all.map(c=>tot(c,S.y0,S.y1)),T=tot('',S.y0,S.y1),mx=Math.max(1,...v.map(a=>a?a[1]:0));
+  const big=all.filter(c=>v[c]).sort((a,b)=>v[b][1]-v[a][1])[0];
+  $('cadLead').innerHTML=T[1]?`<span>${esc(NOME(big))}</span><b>${pct(v[big][1],T[1])} do valor</b>`:'<span>Sem projetos</span>';
+  $('cad').innerHTML=all.map(c=>{const a=v[c],on=S.cad===String(c),off=S.cad!==''&&!on;
+    const n=a?`${money(a[1])}<small>${nf0.format(a[0])} proj. · ${pct(a[1],T[1])}</small>`:'<small>só no período completo</small>';
+    return `<button type="button" class="bar${on?' on':''}${off?' off':''}" data-k="${c}" aria-pressed="${on}"><span>${esc(NOME(c))}</span><span class="t">${a?`<i style="width:${100*(a[1]-a[2])/mx}%;background:var(--green)"></i><i style="width:${100*a[2]/mx}%;background:var(--ochre)"></i>`:''}</span><span class="n">${n}</span></button>`}).join('')
     +'<div class="legend" style="font-size:13px"><span><i style="background:var(--green)"></i>Valor financiado</span><span><i style="background:var(--ochre)"></i>dos quais juros ressarcidos*</span></div>';
 }
 function renderMat(){
   const k=S.tm,ys=[];for(let y=S.y0;y<=S.y1;y++)ys.push(y);
-  $('matHint').textContent=LAB[k]+' por cadeia e ano de contratação; clique em uma linha para filtrar';
-  const f=a=>a[0]?(k===0?nf0.format(a[0]):money(a[k])):'–';
-  const rows=all.map(c=>`<tr data-k="${c}" class="${S.cad===String(c)?'on':''}" style="cursor:pointer"><td>${esc(D.cad[c])}</td>${ys.map(y=>`<td>${f(cell(c,y))}</td>`).join('')}<td><b>${f(tot([c],S.y0,S.y1))}</b></td></tr>`).join('');
-  $('mat').innerHTML=`<thead><tr><th>Cadeia</th>${ys.map(y=>`<th>${y}${y===Y0?'<small>desde jun</small>':y===Y1?'<small>até nov</small>':''}</th>`).join('')}<th>Período</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td>Total</td>${ys.map(y=>`<td>${f(tot(all,y,y))}</td>`).join('')}<td>${f(tot(all,S.y0,S.y1))}</td></tr></tfoot>`;
+  $('matHint').textContent=LAB[k]+' por seção e ano de contratação; · = seção com poucos projetos por ano, mostrada só no total do período';
+  const f=a=>a===null?'<span title="Só no total do período">·</span>':a[0]?(k===0?nf0.format(a[0]):money(a[k])):'–';
+  const rows=all.map(c=>`<tr data-k="${c}" class="${S.cad===String(c)?'on':''}" style="cursor:pointer"><td><b>${esc(D.sec[c][0])}</b> · ${esc(D.sec[c][1])}</td>${ys.map(y=>`<td>${f(cell(c,y))}</td>`).join('')}<td><b>${f(tot(c,S.y0,S.y1))}</b></td></tr>`).join('');
+  $('mat').innerHTML=`<thead><tr><th>Seção</th>${ys.map(y=>`<th>${y}${y===Y0?'<small>desde jun</small>':y===Y1?'<small>até nov</small>':''}</th>`).join('')}<th>Período</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td>Total</td>${ys.map(y=>`<td>${f(tot('',y,y))}</td>`).join('')}<td>${f(tot('',S.y0,S.y1))}</td></tr></tfoot>`;
 }
 
 function drawTl(){
   const svg=$('tl'),W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
-  const k=S.tm,cls=CLS[k],monthly=S.cad===''||D.mesCad.includes(+S.cad),ser=monthly?D.mes[S.cad]:null;
+  const k=S.tm,cls=CLS[k],po=S.cad!==''&&D.modo[+S.cad]==='periodo',monthly=S.cad===''||D.modo[+S.cad]==='mes',ser=monthly?D.mes[S.cad]:null;
   document.querySelectorAll('[data-tl]').forEach(b=>b.disabled=!monthly);
   const g=t=>{const c=ser[t-T0];return c?c[k]:0},merged=t=>ser[t-T0]===null||(ser[t-T0+1]===null);
   const narrow=W<520,ml=narrow?40:54,mr=8,mt=14,mb=28,iw=W-ml-mr,ih=H-mt-mb;
   let o='',max=0,series=[],hint='',note='';
+  if(po){
+    $('tlHint').textContent='Total de junho de 2021 a novembro de 2026';$('tlNote').hidden=false;
+    $('tlNote').textContent='Para preservar o sigilo, esta seção aparece só com o total do período: em alguns anos ela teve menos de 3 projetos.';
+    const a=D.per[+S.cad];svg.innerHTML=`<text x="${W/2}" y="${H/2-14}" text-anchor="middle" style="font-size:28px;font-weight:800;fill:${COL[k]}">${esc(fmt(k,a[k]))}</text><text x="${W/2}" y="${H/2+16}" text-anchor="middle">${esc(LAB[k])} · jun/2021 a nov/2026</text>`;
+    $('tlLeg').innerHTML='';renderYears();return}
   if(!monthly){
     for(let y=S.y0;y<=S.y1;y++)series.push({y,v:cell(+S.cad,y)[k],part:y===Y1});
     max=Math.max(0,...series.map(d=>d.v));hint='Totais por ano de contratação';
-    note='Para preservar o sigilo, esta cadeia aparece só por ano: no detalhe mensal, alguns meses teriam menos de 3 projetos.';
+    note='Para preservar o sigilo, esta seção aparece só por ano: no detalhe mensal, alguns meses teriam menos de 3 projetos.';
   }else if(S.tl==='media'){
     series=MES.map((_,m)=>{let s=0,c=0;for(let y=S.y0;y<=S.y1;y++){const t=(y-2021)*12+m;if(t>=T0&&t<=TFULL&&!(S.cad!==''&&merged(t))){s+=g(t);c++}}return{m,v:c?s/c:0,c}});
     max=Math.max(...series.map(d=>d.v));hint=S.y1>S.y0?`Média de cada mês nos anos de ${per()}, só com meses completos`:`Contratações de ${S.y0} mês a mês`;
@@ -258,7 +273,7 @@ function drawTl(){
     for(let t=Math.max(T0,(S.y0-2021)*12);t<=Math.min(TMAX,(S.y1-2021)*12+11);t++)series.push({t,v:g(t),part:t>TFULL});
     max=Math.max(0,...series.map(d=>d.v));hint='Cada barra é um mês de contratação; barras claras = meses incompletos';
   }
-  if(monthly&&S.cad==='0'&&S.y0<=2022&&S.y1>=2022)note='Abril e maio de 2022 aparecem somados em abril, para que nenhum número publicado venha de menos de 3 projetos.';
+  if(monthly&&S.cad==='8'&&S.y0<=2022&&S.y1>=2022)note='Abril e maio de 2022 aparecem somados em abril, para que nenhum número publicado venha de menos de 3 projetos.';
   $('tlHint').textContent=hint;$('tlNote').textContent=note;$('tlNote').hidden=!note;
   const tip=$('tip');tip.hidden=true;$('tlLeg').innerHTML='';
   if(!max){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">Sem contratações neste recorte</text>`;renderYears();return}
@@ -267,7 +282,7 @@ function drawTl(){
   if(!monthly||S.tl!=='anos'){
     const n=series.length,bw=iw/n,pad=Math.min(bw*.22,monthly?6:40);
     series.forEach((d,i)=>{const x=ml+i*bw,y=Y(d.v);
-      const lab=!monthly?String(d.y)+(d.part?' (até nov, parcial)':''):S.tl==='media'?MESL[d.m]+(d.c>1?` (média de ${d.c} anos)`:''):MESL[mo(d.t)]+' de '+yr(d.t)+(d.part?' (incompleto)':'')+(S.cad==='0'&&merged(d.t)?' (abr+mai somados)':'');
+      const lab=!monthly?String(d.y)+(d.part?' (até nov, parcial)':''):S.tl==='media'?MESL[d.m]+(d.c>1?` (média de ${d.c} anos)`:''):MESL[mo(d.t)]+' de '+yr(d.t)+(d.part?' (incompleto)':'')+(S.cad==='8'&&merged(d.t)?' (abr+mai somados)':'');
       o+=`<rect class="${cls}${d.part?' part':''}" x="${x+pad/2}" y="${y}" width="${Math.max(1,bw-pad)}" height="${mt+ih-y}" rx="2"/>`;
       o+=`<rect class="hov" x="${x}" y="${mt}" width="${bw}" height="${ih}" data-x="${x+bw/2}" data-y="${y}" data-l="${esc(lab)}" data-v="${esc(fmt(k,d.v))}"/>`;
       const show=!monthly||(S.tl==='media'?(!narrow||i%2===0):(mo(d.t)===0||i===0)&&(!narrow||bw*12>60));
@@ -296,7 +311,8 @@ function drawTl(){
 function niceMax(m){const p=Math.pow(10,Math.floor(Math.log10(m))),f=m/p;return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p}
 function yearColors(n){const base=['#9AA59F','#7E6BB0','#3C6788','#A5506A','#2E8B57','#C9861A'];return base.slice(Math.max(0,6-n))}
 function renderYears(){const k=S.tm,o=[];
-  for(let y=S.y0;y<=S.y1;y++){const a=tot(sel(),y,y),note=y===Y0?'desde jun':y===Y1?'até nov, parcial':'';
+  if(S.cad!==''&&D.modo[+S.cad]==='periodo'){$('years').innerHTML='';return}
+  for(let y=S.y0;y<=S.y1;y++){const a=tot(S.cad,y,y),note=y===Y0?'desde jun':y===Y1?'até nov, parcial':'';
     o.push(`<div>${y}${note?` <small>(${note})</small>`:''}<b>${fmt(k,a[k])}</b><small>${k===0?money(a[1]):nf0.format(a[0])+' projetos'}</small></div>`)}
   $('years').innerHTML=o.join('')}
 new ResizeObserver(drawTl).observe($('tlFig'));
