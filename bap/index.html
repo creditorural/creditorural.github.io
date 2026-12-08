@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Banco do Agricultor Paranaense</title>
+<meta name="claude:search" content="Painel do Banco do Agricultor Paranaense com valor financiado, juros ressarcidos previstos e número de projetos no Paraná. Filtros por período e cadeia produtiva, gráfico mensal com média, ano a ano ou série completa, e tabela de cadeias por ano. Só números agregados.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: relatório técnico de crédito rural, mesmo padrão do painel do CAF no Paraná
+   IDEA: boletim estadual da Assessoria de Crédito Rural, só com números agregados
+   PICTURE: curva mensal de contratações e barras por cadeia produtiva
+   COLOUR and TYPE: verde-campo, ocre para juros, Public Sans
+   LAYOUT: filtros no topo, KPIs, meses, cadeias e tabela cadeia × ano */
+:root{
+  --bg:#EEF2EE; --panel:#FFFFFF; --ink:#18291F; --muted:#5F7068; --line:#D5DDD7;
+  --green:#2E6B4C; --ochre:#B9862A; --ochre-soft:#F1E1BF; --blue:#3C6788;
+  --hl:#FFF4D6; --shadow:0 1px 0 rgba(24,41,31,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#121A16; --panel:#1B2620; --ink:#E4ECE6; --muted:#98A89F; --line:#2E3C34;
+    --green:#6FB48E; --ochre:#E0B25A; --ochre-soft:#4A3B1C; --blue:#7FA9CC; --hl:#3A3520; --shadow:none;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121A16; --panel:#1B2620; --ink:#E4ECE6; --muted:#98A89F; --line:#2E3C34;
+  --green:#6FB48E; --ochre:#E0B25A; --ochre-soft:#4A3B1C; --blue:#7FA9CC; --hl:#3A3520; --shadow:none;
+}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Public Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:15px;line-height:1.45;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:24px 20px 48px}
+header.top{display:flex;flex-wrap:wrap;gap:18px 32px;align-items:flex-end;justify-content:space-between;padding-bottom:18px;border-bottom:2px solid var(--green)}
+h1{font-size:clamp(24px,3.4vw,34px);line-height:1.1;margin:0;font-weight:800;letter-spacing:-.02em}
+.sub{color:var(--muted);margin:6px 0 0;font-size:14px}
+.filters{display:flex;gap:10px 12px;flex-wrap:wrap}
+.filters label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--muted)}
+select{font:inherit;font-size:15px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:180px;max-width:100%;min-height:40px}
+select.yr{min-width:92px}
+select:focus-visible,button:focus-visible{outline:3px solid var(--ochre);outline-offset:2px}
+.aviso{margin:16px 0 0;padding:10px 14px;border-radius:8px;background:var(--ochre-soft);font-size:14px;line-height:1.5;border-left:4px solid var(--ochre)}
+.scope-title{font-size:clamp(28px,4.6vw,48px);font-weight:800;letter-spacing:-.025em;margin:22px 0 2px;line-height:1.05}
+.scope-note{color:var(--muted);margin:0 0 20px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:22px}
+.kpi{background:var(--panel);padding:16px 18px}
+.kpi .v{font-size:clamp(22px,3vw,32px);font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi .l{font-size:14px;font-weight:600}
+.kpi .c{font-size:13px;color:var(--muted);margin-top:2px}
+.kpi.j .v{color:var(--ochre)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;box-shadow:var(--shadow)}
+.panel h2{font-size:17px;margin:0 0 2px;font-weight:700}
+.panel .hint{color:var(--muted);font-size:13px;margin:0 0 14px}
+.phead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:12px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:6px 12px;border-radius:999px;cursor:pointer;min-height:36px}
+.tabs button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+.tabs.m button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--panel)}
+.tabs button:disabled{opacity:.4;cursor:default}
+.fig{position:relative;height:320px;margin-top:6px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fig text{font:12px "Public Sans",system-ui,sans-serif;fill:var(--muted);font-variant-numeric:tabular-nums}
+.fig .gl{stroke:var(--line)}
+.fig .bv{fill:var(--green)}.fig .bj{fill:var(--ochre)}.fig .bn{fill:var(--blue)}
+.fig .part{opacity:.4}
+.fig .hov{fill:transparent}
+.fig .hov:hover{fill:var(--ink);fill-opacity:.06}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--panel);font-size:13px;padding:6px 9px;border-radius:6px;white-space:nowrap;transform:translate(-50%,-100%);margin-top:-8px;z-index:5;line-height:1.35}
+.tip[hidden]{display:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:14px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.note{font-size:13px;color:var(--muted);margin:10px 0 0}
+.years{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:16px}
+.years div{background:var(--panel);padding:8px 12px;font-size:13px}
+.years b{display:block;font-size:17px;font-variant-numeric:tabular-nums}
+.years small{color:var(--muted)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin-top:18px}
+#cad{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 28px}#cad .legend{grid-column:1/-1}
+@media (max-width:760px){#cad{grid-template-columns:1fr}}
+.lead{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:8px;background:var(--bg);margin-bottom:12px;font-size:14px}
+.bars{display:flex;flex-direction:column;gap:4px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px;font-size:14px;padding:5px 6px;border-radius:6px;border:0;background:none;color:inherit;font:inherit;text-align:left;width:100%;cursor:pointer}
+.bar:hover{background:var(--bg)}
+.bar.on{background:var(--hl);font-weight:700}
+.bar.off{opacity:.45}
+.bar .t{grid-column:1;grid-row:2;height:12px;background:var(--bg);border-radius:4px;overflow:hidden;display:flex}
+.bar .t i{display:block;height:100%}
+.bar .n{grid-column:2;grid-row:1/3;font-variant-numeric:tabular-nums;text-align:right;min-width:86px;white-space:nowrap}
+.bar .n small{display:block;color:var(--muted);font-weight:400;font-size:12px}
+.tbl-wrap{overflow:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;font-size:13px;width:max-content;min-width:100%}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th{background:var(--panel);font-weight:700;vertical-align:bottom}
+th:first-child,td:first-child{text-align:left;white-space:normal;min-width:170px}
+tr.on td{background:var(--hl)}
+tfoot td{font-weight:700}
+td small{display:block;color:var(--muted);font-size:11px}
+footer{margin-top:28px;color:var(--muted);font-size:13px;line-height:1.55;max-width:84ch}
+footer p{margin:0 0 8px}
+@media (max-width:900px){.grid{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){select{min-width:0;width:100%}.filters,.filters label{width:100%}.fig{height:260px}}
+@media (prefers-reduced-motion:no-preference){.bar .t i{transition:width .35s ease}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Banco do Agricultor Paranaense</h1>
+      <p class="sub">Projetos contratados com subvenção de juros do Estado, no Paraná, por data de contratação e cadeia produtiva</p>
+    </div>
+    <div class="filters">
+      <label>De<select id="fY0" class="yr"></select></label>
+      <label>Até<select id="fY1" class="yr"></select></label>
+      <label>Cadeia produtiva<select id="fCad"><option value="">Todas as cadeias</option></select></label>
+    </div>
+  </header>
+
+  <div class="aviso" role="note"><b>* Juros ressarcidos previstos</b> são o valor que o Estado pagará se todas as parcelas forem quitadas em dia. O ressarcimento efetivo depende da adimplência do produtor e dos critérios do Decreto do Banco do Agricultor Paranaense, por isso pode ser menor. Os agentes enviam a base com defasagens diferentes (Banco do Brasil até setembro de 2026, Sicredi, Sicoob e Cresol até outubro, BRDE até novembro), por isso outubro e novembro de 2026 aparecem incompletos.</div>
+
+  <div class="scope-title" id="scopeTitle">Paraná</div>
+  <p class="scope-note" id="scopeNote"></p>
+
+  <section class="kpis" id="kpis" aria-label="Indicadores principais"></section>
+
+  <section class="panel">
+    <div class="phead">
+      <div><h2>Contratações por mês</h2><p class="hint" id="tlHint" style="margin:2px 0 0"></p></div>
+      <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">
+        <div class="tabs" role="group" aria-label="Forma do gráfico">
+          <button type="button" data-tl="media" aria-pressed="true">Média por mês</button>
+          <button type="button" data-tl="anos" aria-pressed="false">Ano a ano</button>
+          <button type="button" data-tl="serie" aria-pressed="false">Série completa</button>
+        </div>
+        <div class="tabs m" role="group" aria-label="Indicador do gráfico">
+          <button type="button" data-tm="1" aria-pressed="true">Valor financiado</button>
+          <button type="button" data-tm="2" aria-pressed="false">Juros ressarcidos*</button>
+          <button type="button" data-tm="0" aria-pressed="false">Projetos</button>
+        </div>
+      </div>
+    </div>
+    <div class="fig" id="tlFig"><svg id="tl" role="img" aria-label="Gráfico de contratações"></svg><div class="tip" id="tip" hidden></div></div>
+    <div class="legend" id="tlLeg"></div>
+    <p class="note" id="tlNote" hidden></p>
+    <div class="years" id="years" aria-label="Totais por ano"></div>
+  </section>
+
+  <div class="grid">
+    <section class="panel">
+      <h2>Cadeia produtiva</h2>
+      <p class="hint">Valor financiado no período escolhido; clique para filtrar</p>
+      <div class="lead" id="cadLead"></div>
+      <div class="bars" id="cad"></div>
+    </section>
+    <section class="panel">
+      <div class="phead" style="margin-bottom:8px">
+        <div><h2>Cadeias por ano</h2><p class="hint" style="margin:2px 0 0" id="matHint"></p></div>
+      </div>
+      <div class="tbl-wrap"><table id="mat"></table></div>
+    </section>
+  </div>
+
+  <footer>
+    <p>Fonte: consolidado do Banco do Agricultor Paranaense de dezembro de 2026, com os projetos informados pelos agentes financeiros. A data usada é a data de liberação do crédito informada pelo agente, tratada como data de contratação. Valor financiado é o valor liberado; juros ressarcidos previstos* é a coluna de juros a ressarcir pelo Estado, calculada pelo agente para todo o prazo do contrato. Projetos encerrados antes do prazo continuam com o valor previsto original.</p>
+    <p>Sigilo: a página traz só totais do Paraná, sem município, regional, público, agente financeiro ou qualquer dado de contrato. Todo número publicado soma pelo menos 3 projetos. Por isso Agroindústrias, Cooperativas, Pinhão e erva-mate, Produção de água e Energia trifásica aparecem juntas em Outras cadeias; a série mensal por cadeia existe só para energia solar e leite, e na de energia solar abril e maio de 2022 aparecem somados. As demais cadeias aparecem por ano.</p>
+    <p>A média por mês soma cada mês nos anos escolhidos e divide pelo número de anos em que aquele mês tem dados completos: a base começa em junho de 2021, e outubro e novembro de 2026 ficam fora da média.</p>
+  </footer>
+</div>
+
+<script>
+const D={"t0":5,"cad":["Energia solar fotovoltaica","Bovinocultura de leite","Pecuária","Irrigação","Seda, café, olericultura, orgânicos, flores e frutas","Biomassa, biogás e biometano","Piscicultura","Turismo rural","Apicultura","Outras cadeias"],"anos":[2021,2022,2023,2024,2025,2026],"ano":[[[465,70772651,16989625,18942709],[1598,289946082,109711916,126520900],[1599,242141633,76182243,107527705],[1260,117994490,27517416,38329461],[540,46672398,8886809,13964729],[506,35938134,6938000,9460742]],[[0,0,0,0],[0,0,0,0],[0,0,0,0],[625,64521084,19243437,19290979],[1125,132056689,45139822,45288941],[2646,309963578,114391236,114498796]],[[340,25806766,3061526,5505603],[221,18432709,2198624,5174635],[254,20027720,2575618,5812463],[419,41253733,5842034,10569071],[520,65398855,7645527,19396467],[349,44124732,5493198,15862759]],[[69,8786744,2415224,2427621],[44,8092520,3616318,4155370],[22,2534242,1148254,1200620],[67,18494859,3494586,7853209],[43,30104593,3905238,11543855],[45,14819762,3320796,6980497]],[[36,1954333,250310,350966],[41,2647083,367698,798135],[70,4217081,787717,1084179],[167,12242628,2841820,2898414],[111,9281130,2128951,2755604],[210,17557390,5671190,5672231]],[[0,0,0,0],[16,10017138,5322773,5322773],[9,5587424,1708055,2262468],[15,12028817,3284379,6512522],[4,758900,193972,255150],[4,2645948,711536,1293251]],[[5,614613,77534,171139],[8,1390682,186149,519624],[15,2414244,290044,739023],[27,2996882,517715,893495],[22,3140420,419478,690796],[40,6978218,700988,1171832]],[[0,0,0,0],[3,290650,33764,109472],[3,603664,74678,264514],[13,2137705,668092,668102],[14,2801819,1012327,1126847],[22,3896533,1231583,1463489]],[[0,0,0,0],[0,0,0,0],[8,701419,206720,218890],[20,1986241,735872,735872],[22,1888249,564939,719710],[26,3603080,1616938,1616938]],[[8,1722998,168352,351797],[4,666244,80607,170796],[5,1054194,156147,366427],[53,4784242,1424799,1552221],[23,2067457,548640,671868],[64,6331775,2402098,2413376]]],"mes":{"":[[10,738838,108039,175042],[23,2057921,282233,436789],[57,4212212,582713,970349],[114,10347533,1366805,2200397],[164,17682698,3612178,4149527],[279,36215953,8136237,9354655],[276,38402949,8874366,10463076],[143,20569965,4708545,5768661],[84,13651670,2851440,4286177],[85,21050743,4682069,9008206],[48,11239507,2283499,5069660],[21,5110183,1156874,2530573],[29,8002656,1968244,3882312],[61,13526633,3135026,3765084],[189,24712533,7476869,8862933],[292,47539915,21011603,22066279],[331,47115106,20605747,21855999],[251,39154122,15592768,16654596],[401,79810076,36045168,39021223],[516,81898776,33069461,41014457],[210,35930681,12961822,18074256],[204,32659445,9316786,14610193],[75,11180409,2474750,4357075],[65,12527109,2617937,5124167],[57,8102343,1684501,2735365],[35,5042938,938467,1907435],[83,13005431,2084450,4474068],[78,8705203,1604546,2950717],[126,15499234,3233670,5374419],[269,27495133,6344932,9525704],[267,27234921,6798155,9328432],[188,18662961,4136102,5314086],[180,20843767,5274027,7987470],[210,22559140,5225830,7667767],[199,19476899,4588327,6928751],[146,14806072,3488792,5222609],[210,16750308,3962395,4972551],[63,4963953,1053464,1299632],[100,9689894,2281330,3043933],[283,31275518,6991691,9884860],[304,32530654,8113805,9797015],[344,34014539,8679417,10287203],[439,52866975,11774970,16897471],[304,31063699,7002304,9382475],[202,19058697,3262274,5535575],[157,15561922,2368295,4658527],[246,25882170,3621014,7123726],[175,31460946,3300097,9271856],[112,13616638,2965127,4603306],[102,11991256,2756166,3093089],[63,9035877,2336744,3047350],[156,18998210,5236411,6242511],[223,32083635,9259232,10587111],[280,34125342,11051583,12611580],[404,51292116,17286456,20256862],[323,42879390,13823906,15775544],[270,34011392,10289147,13229993],[357,39360631,12123977,13848409],[491,58166705,18671000,21230983],[434,44306661,14945031,16886480],[538,57648373,19984474,21721754],[324,38599816,14226159,14987418],[361,39094202,12033129,13341449],[421,46050066,14175572,15550146],[270,32316011,8743902,9948765],[123,13425902,3461268,3912972]],"0":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[9,1466691,318490,372973],[66,9121190,1990311,2032755],[184,29169551,7281729,7883167],[206,31015219,7399096,8653813],[98,17322787,4348276,5115408],[72,12726268,2736606,4088985],[81,20778438,4639497,8957008],[64,15547619,3336830,7330967],null,[26,6878929,1747052,3287549],[49,11724326,2776832,3212538],[131,19531956,6523335,7192035],[239,40415771,18556864,18916878],[272,38351510,17795096,18051388],[217,35724496,14893834,15569565],[349,70943983,32357695,34798578],[461,75208032,31419364,38499532],[188,33075021,11991997,16756989],[184,30975490,9085147,14123698],[63,10060278,2352797,4052207],[57,10501251,2386271,4569155],[44,7002869,1532879,2366766],[27,4405637,845373,1705212],[55,10921333,1839937,3888301],[49,6137750,1298392,2231099],[87,12142581,2780563,4372079],[190,20837024,5066302,7401245],[194,20874367,5583221,7561423],[114,11703201,2711214,3415066],[130,12723367,3245212,4523788],[132,15206451,3895048,5511684],[112,10707674,2741955,4040477],[88,7900676,2113123,3042673],[125,10559311,2702014,3287251],[42,2819688,648058,780500],[46,4666575,1168843,1709959],[90,10239564,1846555,3783007],[105,9872133,2212165,2828907],[142,11007204,2038477,2719880],[134,10588646,2194751,2686268],[92,8932599,1844822,3078459],[87,5883537,1032645,1554419],[66,5923347,1080551,1967085],[93,8155207,1369334,1890309],[57,4629176,904281,1549428],[24,1473783,245611,363153],[21,1591163,250850,250850],[9,344326,58395,58395],[19,2081094,356135,741548],[8,516666,71630,71630],[13,1427544,441859,655930],[51,5713955,1230697,1783524],[33,2434327,485932,572136],[35,2122339,452490,465089],[70,4751023,854601,1064925],[67,6009135,1341419,2117514],[56,3111643,583556,1127515],[72,5236294,1145335,1526984],[35,2822588,843867,875885],[55,3251589,494261,613341],[53,3982876,518804,879618],[21,1379551,130945,130945],[9,836769,86790,86790]],"1":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[20,2013351,602738,602738],[115,12043820,3588080,3634982],[138,13444725,3985573,3985573],[142,15331394,4731933,4731933],[210,21687793,6335113,6335753],[133,12826200,3698563,3698563],[32,2925924,769292,826387],[9,867400,248507,248507],[6,616097,135962,154196],[28,2384279,694010,694010],[47,4487727,1165973,1165973],[62,7063022,1893129,1906983],[34,4297979,1548764,1548764],[104,12471754,4165995,4177468],[184,25438791,8392553,8392553],[212,26020305,9565863,9592852],[274,32657210,12861211,12882686],[225,29037521,11189156,11270134],[170,18975620,6875665,6886365],[220,26016586,9571746,9571746],[322,38930958,14543995,14543995],[288,31313563,12100345,12100345],[376,42023590,15878201,15878201],[242,30224468,11960151,11960151],[226,26056703,9532060,9532060],[292,34195128,12274435,12274435],[202,23989452,7548959,7564841],[83,9199988,2916524,2916524]]},"mesCad":[0,1],"fusao":[15,16]};
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const MESL=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const nf0=new Intl.NumberFormat('pt-BR',{maximumFractionDigits:0});
+const nf1=new Intl.NumberFormat('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});
+const nf2=new Intl.NumberFormat('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const nfx=new Intl.NumberFormat('pt-BR',{maximumFractionDigits:1});
+const money=v=>{const a=Math.abs(v);return a>=1e9?'R$ '+nf2.format(v/1e9)+' bi':a>=1e6?'R$ '+nf1.format(v/1e6)+' mi':a>=1e3?'R$ '+nf0.format(v/1e3)+' mil':'R$ '+nf0.format(v)};
+const short=v=>{const a=Math.abs(v);return a>=1e9?nfx.format(v/1e9)+' bi':a>=1e6?nfx.format(v/1e6)+' mi':a>=1e3?nf0.format(v/1e3)+' mil':nf0.format(v)};
+const pct=(a,b)=>b?nf1.format(100*a/b)+'%':'–';
+const fmt=(k,v)=>k===0?nf0.format(v)+(v===1?' projeto':' projetos'):money(v);
+const fmtS=(k,v)=>k===0?nf0.format(v):short(v);
+const LAB=['Projetos','Valor financiado','Juros ressarcidos previstos*'];
+const CLS=['bn','bv','bj'],COL=['var(--blue)','var(--green)','var(--ochre)'];
+const T0=D.t0,TMAX=T0+D.mes[''].length-1,TFULL=(2026-2021)*12+8;
+const yr=t=>2021+Math.floor(t/12),mo=t=>t%12;
+const Y0=D.anos[0],Y1=D.anos[D.anos.length-1];
+const S={y0:Y0,y1:Y1,cad:'',tl:'media',tm:1};
+const add=(a,b)=>{for(let i=0;i<4;i++)a[i]+=b[i];return a};
+const cell=(c,y)=>D.ano[c][y-Y0];
+function tot(cads,y0,y1){const a=[0,0,0,0];for(const c of cads)for(let y=y0;y<=y1;y++)add(a,cell(c,y));return a}
+const all=D.cad.map((_,i)=>i),sel=()=>S.cad===''?all:[+S.cad];
+const per=()=>S.y0===S.y1?String(S.y0):S.y0+' a '+S.y1;
+
+$('fY0').innerHTML=$('fY1').innerHTML=D.anos.map(y=>`<option>${y}</option>`).join('');$('fY0').value=Y0;$('fY1').value=Y1;
+$('fCad').innerHTML+=D.cad.map((c,i)=>`<option value="${i}">${esc(c)}</option>`).join('');
+$('fY0').onchange=e=>{S.y0=+e.target.value;if(S.y1<S.y0){S.y1=S.y0;$('fY1').value=S.y1}render()};
+$('fY1').onchange=e=>{S.y1=+e.target.value;if(S.y0>S.y1){S.y0=S.y1;$('fY0').value=S.y0}render()};
+$('fCad').onchange=e=>{S.cad=e.target.value;render()};
+document.querySelectorAll('[data-tl]').forEach(b=>b.onclick=()=>{S.tl=b.dataset.tl;press('[data-tl]',b);drawTl()});
+document.querySelectorAll('[data-tm]').forEach(b=>b.onclick=()=>{S.tm=+b.dataset.tm;press('[data-tm]',b);drawTl();renderMat()});
+$('cad').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;S.cad=S.cad===b.dataset.k?'':b.dataset.k;$('fCad').value=S.cad;render()};
+$('mat').onclick=e=>{const r=e.target.closest('[data-k]');if(!r)return;S.cad=S.cad===r.dataset.k?'':r.dataset.k;$('fCad').value=S.cad;render()};
+function press(s,b){document.querySelectorAll(s).forEach(x=>x.setAttribute('aria-pressed',x===b))}
+
+function render(){
+  const full=S.y0===Y0&&S.y1===Y1;
+  $('scopeTitle').textContent=S.cad===''?'Paraná':D.cad[+S.cad];
+  $('scopeNote').textContent=(S.cad===''?'Todas as cadeias produtivas':'Cadeia produtiva no Paraná')+' · contratações de '+(full?'junho de 2021 a novembro de 2026':per());
+  const a=tot(sel(),S.y0,S.y1),pr=tot(all,S.y0,S.y1);
+  $('kpis').innerHTML=[
+    ['',money(a[1]),'Valor financiado',S.cad===''?'valor liberado pelos agentes':pct(a[1],pr[1])+' do valor no período'],
+    ['j',money(a[2]),'Juros ressarcidos previstos*',pct(a[2],a[3])+' dos juros totais dos contratos ('+money(a[3])+')'],
+    ['',nf0.format(a[0]),'Projetos financiados',S.cad===''?'contratos na base':pct(a[0],pr[0])+' dos projetos no período'],
+    ['',money(a[0]?a[1]/a[0]:0),'Valor médio por projeto','juros a ressarcir equivalem a '+pct(a[2],a[1])+' do valor']
+  ].map(([c,v,l,x])=>`<div class="kpi ${c}"><div class="v">${v}</div><div class="l">${l}</div><div class="c">${esc(x)}</div></div>`).join('');
+  renderCad();renderMat();drawTl();
+}
+
+function renderCad(){
+  const v=all.map(c=>tot([c],S.y0,S.y1)),T=tot(all,S.y0,S.y1),mx=Math.max(1,...v.map(a=>a[1]));
+  const ord=all.slice(0,-1).sort((a,b)=>v[b][1]-v[a][1]).concat(all.length-1);
+  $('cadLead').innerHTML=T[1]?`<span>${esc(D.cad[ord[0]])}</span><b>${pct(v[ord[0]][1],T[1])} do valor</b>`:'<span>Sem projetos</span>';
+  $('cad').innerHTML=ord.filter(c=>v[c][0]>0||S.cad===String(c)).map(c=>{const a=v[c],on=S.cad===String(c),off=S.cad!==''&&!on;
+    return `<button type="button" class="bar${on?' on':''}${off?' off':''}" data-k="${c}" aria-pressed="${on}"><span>${esc(D.cad[c])}</span><span class="t"><i style="width:${100*(a[1]-a[2])/mx}%;background:var(--green)"></i><i style="width:${100*a[2]/mx}%;background:var(--ochre)"></i></span><span class="n">${money(a[1])}<small>${nf0.format(a[0])} proj. · ${pct(a[1],T[1])}</small></span></button>`}).join('')
+    +'<div class="legend" style="font-size:13px"><span><i style="background:var(--green)"></i>Valor financiado</span><span><i style="background:var(--ochre)"></i>dos quais juros ressarcidos*</span></div>';
+}
+function renderMat(){
+  const k=S.tm,ys=[];for(let y=S.y0;y<=S.y1;y++)ys.push(y);
+  $('matHint').textContent=LAB[k]+' por cadeia e ano de contratação; clique em uma linha para filtrar';
+  const f=a=>a[0]?(k===0?nf0.format(a[0]):money(a[k])):'–';
+  const rows=all.map(c=>`<tr data-k="${c}" class="${S.cad===String(c)?'on':''}" style="cursor:pointer"><td>${esc(D.cad[c])}</td>${ys.map(y=>`<td>${f(cell(c,y))}</td>`).join('')}<td><b>${f(tot([c],S.y0,S.y1))}</b></td></tr>`).join('');
+  $('mat').innerHTML=`<thead><tr><th>Cadeia</th>${ys.map(y=>`<th>${y}${y===Y0?'<small>desde jun</small>':y===Y1?'<small>até nov</small>':''}</th>`).join('')}<th>Período</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td>Total</td>${ys.map(y=>`<td>${f(tot(all,y,y))}</td>`).join('')}<td>${f(tot(all,S.y0,S.y1))}</td></tr></tfoot>`;
+}
+
+function drawTl(){
+  const svg=$('tl'),W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+  const k=S.tm,cls=CLS[k],monthly=S.cad===''||D.mesCad.includes(+S.cad),ser=monthly?D.mes[S.cad]:null;
+  document.querySelectorAll('[data-tl]').forEach(b=>b.disabled=!monthly);
+  const g=t=>{const c=ser[t-T0];return c?c[k]:0},merged=t=>ser[t-T0]===null||(ser[t-T0+1]===null);
+  const narrow=W<520,ml=narrow?40:54,mr=8,mt=14,mb=28,iw=W-ml-mr,ih=H-mt-mb;
+  let o='',max=0,series=[],hint='',note='';
+  if(!monthly){
+    for(let y=S.y0;y<=S.y1;y++)series.push({y,v:cell(+S.cad,y)[k],part:y===Y1});
+    max=Math.max(0,...series.map(d=>d.v));hint='Totais por ano de contratação';
+    note='Para preservar o sigilo, esta cadeia aparece só por ano: no detalhe mensal, alguns meses teriam menos de 3 projetos.';
+  }else if(S.tl==='media'){
+    series=MES.map((_,m)=>{let s=0,c=0;for(let y=S.y0;y<=S.y1;y++){const t=(y-2021)*12+m;if(t>=T0&&t<=TFULL&&!(S.cad!==''&&merged(t))){s+=g(t);c++}}return{m,v:c?s/c:0,c}});
+    max=Math.max(...series.map(d=>d.v));hint=S.y1>S.y0?`Média de cada mês nos anos de ${per()}, só com meses completos`:`Contratações de ${S.y0} mês a mês`;
+  }else if(S.tl==='anos'){
+    for(let y=S.y0;y<=S.y1;y++)series.push({y,pts:MES.map((_,m)=>{const t=(y-2021)*12+m;return t>=T0&&t<=TMAX&&ser[t-T0]!==null?{m,v:g(t),part:t>TFULL}:null})});
+    max=Math.max(0,...series.flatMap(s=>s.pts.filter(Boolean).map(p=>p.v)));hint='Uma linha por ano, de janeiro a dezembro; trecho tracejado = meses incompletos';
+  }else{
+    for(let t=Math.max(T0,(S.y0-2021)*12);t<=Math.min(TMAX,(S.y1-2021)*12+11);t++)series.push({t,v:g(t),part:t>TFULL});
+    max=Math.max(0,...series.map(d=>d.v));hint='Cada barra é um mês de contratação; barras claras = meses incompletos';
+  }
+  if(monthly&&S.cad==='0'&&S.y0<=2022&&S.y1>=2022)note='Abril e maio de 2022 aparecem somados em abril, para que nenhum número publicado venha de menos de 3 projetos.';
+  $('tlHint').textContent=hint;$('tlNote').textContent=note;$('tlNote').hidden=!note;
+  const tip=$('tip');tip.hidden=true;$('tlLeg').innerHTML='';
+  if(!max){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">Sem contratações neste recorte</text>`;renderYears();return}
+  const nice=niceMax(max),Y=v=>mt+ih-ih*v/nice;
+  for(let i=0;i<=4;i++){const v=nice*i/4,y=Y(v);o+=`<line class="gl" x1="${ml}" x2="${W-mr}" y1="${y}" y2="${y}"/><text x="${ml-6}" y="${y+4}" text-anchor="end">${fmtS(k,v)}</text>`}
+  if(!monthly||S.tl!=='anos'){
+    const n=series.length,bw=iw/n,pad=Math.min(bw*.22,monthly?6:40);
+    series.forEach((d,i)=>{const x=ml+i*bw,y=Y(d.v);
+      const lab=!monthly?String(d.y)+(d.part?' (até nov, parcial)':''):S.tl==='media'?MESL[d.m]+(d.c>1?` (média de ${d.c} anos)`:''):MESL[mo(d.t)]+' de '+yr(d.t)+(d.part?' (incompleto)':'')+(S.cad==='0'&&merged(d.t)?' (abr+mai somados)':'');
+      o+=`<rect class="${cls}${d.part?' part':''}" x="${x+pad/2}" y="${y}" width="${Math.max(1,bw-pad)}" height="${mt+ih-y}" rx="2"/>`;
+      o+=`<rect class="hov" x="${x}" y="${mt}" width="${bw}" height="${ih}" data-x="${x+bw/2}" data-y="${y}" data-l="${esc(lab)}" data-v="${esc(fmt(k,d.v))}"/>`;
+      const show=!monthly||(S.tl==='media'?(!narrow||i%2===0):(mo(d.t)===0||i===0)&&(!narrow||bw*12>60));
+      if(show)o+=`<text x="${x+bw/2}" y="${H-8}" text-anchor="middle">${!monthly?d.y:S.tl==='media'?MES[d.m]:(mo(d.t)===0?yr(d.t):MES[mo(d.t)]+'/'+String(yr(d.t)).slice(2))}</text>`;
+    });
+    if(monthly&&S.tl==='media'&&S.y1>S.y0)$('tlLeg').innerHTML=`<span><i style="background:${COL[k]}"></i>${LAB[k]}, média mensal</span>`;
+  }else{
+    const cols=yearColors(series.length),bw=iw/12;
+    MES.forEach((m,i)=>{if(!narrow||i%2===0)o+=`<text x="${ml+i*bw+bw/2}" y="${H-8}" text-anchor="middle">${m}</text>`});
+    series.forEach((s,si)=>{let seg='',dash='',prev=null;
+      s.pts.forEach(p=>{if(!p){prev=null;return}const x=ml+p.m*bw+bw/2,y=Y(p.v);if(prev){const l=`M${prev[0]} ${prev[1]}L${x} ${y}`;p.part?dash+=l:seg+=l}prev=[x,y]});
+      o+=`<path d="${seg}" fill="none" stroke="${cols[si]}" stroke-width="2.2" stroke-linejoin="round"/>`;
+      if(dash)o+=`<path d="${dash}" fill="none" stroke="${cols[si]}" stroke-width="2" stroke-dasharray="4 4"/>`;
+      s.pts.forEach(p=>{if(p)o+=`<circle cx="${ml+p.m*bw+bw/2}" cy="${Y(p.v)}" r="3" fill="${cols[si]}"/>`})});
+    MES.forEach((m,i)=>{const x=ml+i*bw,lines=series.map(s=>s.pts[i]?`${s.y}: ${fmt(k,s.pts[i].v)}${s.pts[i].part?' (incompleto)':''}`:null).filter(Boolean);
+      o+=`<rect class="hov" x="${x}" y="${mt}" width="${bw}" height="${ih}" data-x="${x+bw/2}" data-y="${mt+10}" data-l="${esc(MESL[i])}" data-v="${esc(lines.join('\n'))}"/>`});
+    $('tlLeg').innerHTML=series.map((s,i)=>`<span><i style="background:${cols[i]}"></i>${s.y}</span>`).join('');
+  }
+  svg.innerHTML=o;
+  svg.onmousemove=e=>{const h=e.target.closest('.hov');if(!h){tip.hidden=true;return}
+    tip.innerHTML=`<b>${h.dataset.l}</b><br>${h.dataset.v.split('\n').join('<br>')}`;tip.hidden=false;
+    tip.style.left=Math.min(Math.max(+h.dataset.x,70),W-70)+'px';tip.style.top=(+h.dataset.y)+'px'};
+  svg.onmouseleave=()=>tip.hidden=true;
+  renderYears();
+}
+function niceMax(m){const p=Math.pow(10,Math.floor(Math.log10(m))),f=m/p;return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p}
+function yearColors(n){const base=['#9AA59F','#7E6BB0','#3C6788','#A5506A','#2E8B57','#C9861A'];return base.slice(Math.max(0,6-n))}
+function renderYears(){const k=S.tm,o=[];
+  for(let y=S.y0;y<=S.y1;y++){const a=tot(sel(),y,y),note=y===Y0?'desde jun':y===Y1?'até nov, parcial':'';
+    o.push(`<div>${y}${note?` <small>(${note})</small>`:''}<b>${fmt(k,a[k])}</b><small>${k===0?money(a[1]):nf0.format(a[0])+' projetos'}</small></div>`)}
+  $('years').innerHTML=o.join('')}
+new ResizeObserver(drawTl).observe($('tlFig'));
+render();
+}
+</script>
+</body>
+</html>
