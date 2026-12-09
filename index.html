@@ -156,6 +156,13 @@
   @media (max-width:980px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
   @media (max-width:560px){.grid{grid-template-columns:1fr}}
   .c-bap{--cor:#9b3d4f;--cor-fundo:#f6e3e7}
+  .card{position:relative}
+  .card:focus-within{border-color:var(--cor)}
+  .card-link{color:inherit;text-decoration:none;outline:none}
+  .card-link::after{content:"";position:absolute;inset:0;border-radius:14px}
+  .mini{position:relative;z-index:1;font-size:.85rem;color:var(--suave);margin-top:-6px}
+  .mini a{color:var(--cor);font-weight:600}
+  .c-crp{--cor:#3d6b2f;--cor-fundo:#e6efdf}
   .grupo-titulo{font-family:"Montserrat",system-ui,sans-serif;font-size:1.15rem;font-weight:700;color:var(--grafite);margin:44px 0 -18px}
 
   .nota{
@@ -262,12 +269,35 @@
       classe: "c-bap",
       grupo: "paineis",
       icone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M6 17v-5M11 17V8M16 17v-3"/><circle cx="18" cy="6" r="3"/><path d="M18 5v2"/></svg>'
+    },
+    {
+      titulo: "Painel - Crédito Rural do Paraná",
+      descricao: "Dados do Banco Central do Brasil - Compilado pelo Hub DataGeo Paraná.",
+      link: "https://datageoparana.github.io/credito-rural-parana/?lang=pt",
+      extra: { texto: "Conhece o DataGeo?", rotulo: "Clique aqui", link: "https://datageoparana.github.io/" },
+      classe: "c-crp",
+      grupo: "paineis",
+      icone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V9"/><path d="M12 13c-3 0-5-2-5-5 3 0 5 2 5 5z"/><path d="M12 13c3 0 5-2 5-5-3 0-5 2-5 5z"/><path d="M12 9c-2 0-3-2-3-4 2 0 3 2 3 4z"/><path d="M12 9c2 0 3-2 3-4-2 0-3 2-3 4z"/><path d="M5 21h14"/></svg>'
     }
   ];
 
   PAGINAS.forEach(p => {
     const grid = document.getElementById(p.grupo === "paineis" ? "grid-paineis" : "grid");
     const temLink = p.link && p.link.trim() !== "";
+    if (p.extra) {
+      /* Card com link extra: o card todo continua clicável (link "esticado"
+         no título) e o mini link fica por cima, sem aninhar <a> dentro de <a>. */
+      const d = document.createElement("div");
+      d.className = "card " + p.classe;
+      d.innerHTML =
+        '<div class="icone">' + p.icone + '</div>' +
+        '<h2><a class="card-link" href="' + p.link + '" target="_blank" rel="noopener">' + p.titulo + '</a></h2>' +
+        '<p>' + p.descricao + '</p>' +
+        '<span class="mini">' + p.extra.texto + ' <a href="' + p.extra.link + '" target="_blank" rel="noopener">' + p.extra.rotulo + '</a></span>' +
+        '<span class="acessar">Acessar <span>&rarr;</span></span>';
+      grid.appendChild(d);
+      return;
+    }
     const a = document.createElement("a");
     a.className = "card " + p.classe + (temLink ? "" : " pendente");
     a.href = temLink ? p.link : "#";
