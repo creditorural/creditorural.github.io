@@ -109,8 +109,6 @@
   .aviso{padding:12px 14px;border-radius:8px;display:none;width:100%}
   .aviso.ok{display:block;background:var(--verde-fundo);color:#11633a;border:1px solid #b6e2c6}
   .aviso.erro{display:block;background:#fbeceb;color:#8e2a20;border:1px solid #f0c4bf}
-  .encerrado{background:#b3261e;color:#fff;text-align:center;font-weight:700;font-size:1.15rem;letter-spacing:.02em;padding:16px 20px}
-  form[inert]{opacity:.5}
   [hidden]{display:none!important}
 
   @media (max-width:560px){
@@ -124,8 +122,6 @@
 </style>
 </head>
 <body>
-<!-- Formulário encerrado em 08/12/2026. Para reabrir: remova esta faixa, o "inert" do form, o "disabled" do botão Enviar e o bloqueio no submit. -->
-<div class="encerrado" role="alert">FORMULÁRIO ENCERRADO EM 8/12</div>
 <header>
   <div class="conteiner">
     <div class="eyebrow">IDR-Paraná · Levantamento de campo</div>
@@ -135,7 +131,7 @@
 </header>
 
 <main>
-  <form id="formulario" class="conteiner" novalidate inert>
+  <form id="formulario" class="conteiner" novalidate>
 
     <!-- 1. Identificação -->
     <section class="bloco">
@@ -206,7 +202,7 @@
     </div>
 
     <div class="rodape-form">
-      <button type="submit" class="enviar" id="enviar" disabled>Formulário encerrado</button>
+      <button type="submit" class="enviar" id="enviar">Enviar levantamento</button>
       <div id="aviso" class="aviso" role="status" aria-live="polite"></div>
     </div>
   </form>
@@ -479,7 +475,6 @@
   function mostrar(tipo, texto) { aviso.className = 'aviso ' + tipo; aviso.textContent = texto; }
 
   form.addEventListener('submit', async ev => {
-    if (form.inert) { ev.preventDefault(); return; } // formulário encerrado
     ev.preventDefault();
     const erros = validar();
     if (erros.length) {
